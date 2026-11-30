@@ -23,7 +23,7 @@ export default function useUnsavedChangesGuard(
   function changeRoute(to: RouteLocationRaw) {
     options.onLeave?.();
     skipPrompt = true;
-    router.push(to).then(() => {
+    router.push(to).finally(() => {
       skipPrompt = false;
     });
   }
