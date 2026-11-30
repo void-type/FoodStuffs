@@ -26,7 +26,7 @@ Self-checking browser tests for UI flows that unit tests can't cover. They drive
 The runner prints each check as `PASS`/`FAIL` and exits non-zero if any check fails or a suite doesn't finish.
 
 > **Local only.** The suites create real records named `zz-e2e-<timestamp>` and delete them when they finish.
-> If a run is interrupted, delete any leftover `zz-e2e-*` records by hand. Never run them against Test or Production.
+> If a run is interrupted, delete any leftover `zz-e2e-*` records by hand (for recipes, also purge them from the recycle bin). Never run them against Test or Production.
 
 ## How it works
 
@@ -36,6 +36,7 @@ The runner prints each check as `PASS`/`FAIL` and exits non-zero if any check fa
 - The CLI can return before a script finishes (native `beforeunload` dialogs make it report a pending modal), so
   scripts save their results to `localStorage` under `e2eResults` and the runner polls that until it sees `DONE`.
 - A fresh browser is opened per suite so one suite can't leave a dirty page behind for the next.
+- Deleting a recipe moves it to the recycle bin without a dialog, so the suites check that, then purge the test recipe through the API. The shortcut suite uses the unsaved-changes dialog for its "dialog open" check on recipes.
 
 ## Adding a suite
 

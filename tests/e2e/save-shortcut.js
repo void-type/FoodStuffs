@@ -40,6 +40,19 @@ async (page) => {
     return false;
   };
   const modalShown = () => page.waitForSelector('.modal.show').then(() => true).catch(() => false);
+  // Recipes move to the recycle bin without a dialog, so the suite purges its test recipe afterwards.
+  const inRecycleBin = rid => page.evaluate(
+    i => fetch('/api/recipes/deleted').then(r => r.json()).then(j => j.recipes.items.some(x => String(x.id) === String(i))),
+    rid,
+  );
+  const purgeRecipe = rid => page.evaluate(async (i) => {
+    const info = await fetch('/api/app/info').then(r => r.json());
+    const response = await fetch(`/api/recipes/${i}/permanent`, {
+      method: 'DELETE',
+      headers: { [info.antiforgeryTokenHeaderName || 'X-Csrf-Token']: info.antiforgeryToken },
+    });
+    return response.ok;
+  }, rid);
   // After a failure the page may be dirty; stop its beforeunload prompt so the next navigation can't hang on a native dialog.
   const disarmUnloadPrompt = () =>
     page.evaluate(() => window.addEventListener('beforeunload', ev => ev.stopImmediatePropagation(), true)).catch(() => {});
@@ -98,19 +111,37 @@ async (page) => {
       log(`${k}: ctrl+shift+s does not save`, (await getField(e.api, id, 'name')) === savedName && (await defaultPrevented()) === false);
 
       // With a dialog open the shortcut must not save from underneath it (but still blocks the browser dialog).
-      await page.fill(e.name, savedName);
-      await page.click('#overflowMenuButton');
-      await page.click('.dropdown-menu .dropdown-item.text-danger');
+      // Recipes delete without a dialog, so they use the unsaved-changes dialog instead.
+      if (k === 'recipe') {
+        await page.fill(e.name, `${stamp}-dialog`);
+        await page.click('a.nav-link[href="/meal-plans"]');
+      } else {
+        await page.fill(e.name, savedName);
+        await page.click('#overflowMenuButton');
+        await page.click('.dropdown-menu .dropdown-item.text-danger');
+      }
       await modalShown();
       await watchDefaultPrevented();
       await page.keyboard.press('Control+s');
       await page.waitForTimeout(900);
       log(`${k}: ctrl+s is ignored while a dialog is open`, (await getField(e.api, id, 'name')) === savedName && (await defaultPrevented()) === true);
 
-      // Confirming the open delete dialog also cleans up the record.
-      await page.click('.modal.show .btn-primary');
-      await page.waitForURL(u => !/\/\d+(\/|$)/.test(new URL(u).pathname));
-      log(`${k}: test record deleted`, true);
+      if (k === 'recipe') {
+        // Stay on the page, restore the name so deleting isn't held up by the unsaved-changes prompt, then clean up.
+        await page.click('.modal.show .btn-secondary');
+        await page.waitForSelector('.modal.show', { state: 'detached' });
+        await page.fill(e.name, savedName);
+        await page.click('#overflowMenuButton');
+        await page.click('.dropdown-menu .dropdown-item.text-danger');
+        await page.waitForURL(u => !/\/\d+(\/|$)/.test(new URL(u).pathname));
+        log('recipe: delete moves it to the recycle bin', await inRecycleBin(id));
+        log('recipe: test record deleted', await purgeRecipe(id));
+      } else {
+        // Confirming the open delete dialog also cleans up the record.
+        await page.click('.modal.show .btn-primary');
+        await page.waitForURL(u => !/\/\d+(\/|$)/.test(new URL(u).pathname));
+        log(`${k}: test record deleted`, true);
+      }
     } catch (err) {
       log(`${k}: scenario`, false, `${String(err).split('\n')[0]}${id ? ` (delete the ${k} named "${stamp}*" by hand)` : ''}`);
       await disarmUnloadPrompt();

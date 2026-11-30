@@ -13,6 +13,19 @@ async (page) => {
   const flush = () => page.evaluate(o => localStorage.setItem('e2eResults', o), out.join('\n')).catch(() => {});
 
   const getJson = path => page.evaluate(p => fetch(p).then(r => r.json()), path);
+  // Recipes move to the recycle bin without a dialog, so the suite purges its test recipe afterwards.
+  const inRecycleBin = id => page.evaluate(
+    i => fetch('/api/recipes/deleted').then(r => r.json()).then(j => j.recipes.items.some(x => String(x.id) === String(i))),
+    id,
+  );
+  const purgeRecipe = id => page.evaluate(async (i) => {
+    const info = await fetch('/api/app/info').then(r => r.json());
+    const response = await fetch(`/api/recipes/${i}/permanent`, {
+      method: 'DELETE',
+      headers: { [info.antiforgeryTokenHeaderName || 'X-Csrf-Token']: info.antiforgeryToken },
+    });
+    return response.ok;
+  }, id);
   // Optional comma-separated list of entity keys to run (set by `run.ps1 -Only`).
   const only = (await page.evaluate(() => localStorage.getItem('e2eOnly')) || '').split(',').filter(Boolean);
 
@@ -124,10 +137,17 @@ async (page) => {
       }
       await page.click('#overflowMenuButton');
       await page.click('.dropdown-menu .dropdown-item.text-danger');
-      await modalShown();
-      await page.click('.modal.show .btn-primary');
-      await page.waitForURL(u => !/\/\d+(\/|$)/.test(new URL(u).pathname), { timeout: 8000 });
-      log(`${k}: test record deleted`, true);
+      if (k === 'recipe') {
+        await page.waitForURL(u => !/\/\d+(\/|$)/.test(new URL(u).pathname), { timeout: 8000 });
+        const recipeId = createdUrl.match(/\/recipes\/(\d+)\//)[1];
+        log('recipe: delete moves it to the recycle bin', await inRecycleBin(recipeId));
+        log('recipe: test record deleted', await purgeRecipe(recipeId));
+      } else {
+        await modalShown();
+        await page.click('.modal.show .btn-primary');
+        await page.waitForURL(u => !/\/\d+(\/|$)/.test(new URL(u).pathname), { timeout: 8000 });
+        log(`${k}: test record deleted`, true);
+      }
     } catch (err) {
       log(`${k}: cleanup`, false, `${String(err).split('\n')[0]} (delete records named "${stamp}" by hand)`);
     }

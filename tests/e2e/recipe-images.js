@@ -50,6 +50,19 @@ async (page) => {
     { timeout: 10000 },
   ).catch(() => {});
   const modalShown = () => page.waitForSelector('.modal.show').then(() => true).catch(() => false);
+  // Recipes move to the recycle bin without a dialog, so the suite purges its test recipe afterwards.
+  const inRecycleBin = id => page.evaluate(
+    i => fetch('/api/recipes/deleted').then(r => r.json()).then(j => j.recipes.items.some(x => String(x.id) === String(i))),
+    id,
+  );
+  const purgeRecipe = id => page.evaluate(async (i) => {
+    const info = await fetch('/api/app/info').then(r => r.json());
+    const response = await fetch(`/api/recipes/${i}/permanent`, {
+      method: 'DELETE',
+      headers: { [info.antiforgeryTokenHeaderName || 'X-Csrf-Token']: info.antiforgeryToken },
+    });
+    return response.ok;
+  }, id);
 
   let created = false;
   try {
@@ -135,12 +148,12 @@ async (page) => {
   // Delete the test recipe.
   try {
     if (created && /\/recipes\/\d+\//.test(page.url())) {
+      const recipeId = page.url().match(/\/recipes\/(\d+)\//)[1];
       await page.click('#overflowMenuButton');
       await page.click('.dropdown-menu .dropdown-item.text-danger');
-      await modalShown();
-      await page.click('.modal.show .btn-primary');
       await page.waitForURL(u => !/\/recipes\/\d+\//.test(u.toString()));
-      check('test recipe deleted', true);
+      check('delete moves the recipe to the recycle bin', await inRecycleBin(recipeId));
+      check('test recipe deleted', await purgeRecipe(recipeId));
     } else if (created) {
       check('test recipe deleted', false, `not on the recipe page; delete the recipe named "${stamp}" by hand`);
     }
