@@ -50,7 +50,8 @@ export default function useUnsavedChangesGuard(
       return;
     }
 
-    changeRoute(to);
+    // Let clean navigation complete as-is so replace and Back/Forward keep their history semantics.
+    options.onLeave?.();
     next();
   }
 
