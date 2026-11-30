@@ -138,7 +138,10 @@ export class Api<
    * @response `200` `IItemSetOfListCategoriesResponse`
    * @response `400` `IItemSetOfIFailure`
    */
-  categoriesList = (query: CategoriesListParams, params: RequestParams = {}) =>
+  categoriesList = (
+    query: CategoriesListParams = {},
+    params: RequestParams = {},
+  ) =>
     this.request<IItemSetOfListCategoriesResponse, IItemSetOfIFailure>({
       path: `/api/categories`,
       method: "GET",
@@ -235,7 +238,7 @@ export class Api<
    * @response `400` `IItemSetOfIFailure`
    */
   groceryAislesList = (
-    query: GroceryAislesListParams,
+    query: GroceryAislesListParams = {},
     params: RequestParams = {},
   ) =>
     this.request<IItemSetOfListGroceryAislesResponse, IItemSetOfIFailure>({
@@ -318,7 +321,7 @@ export class Api<
    * @response `400` `IItemSetOfIFailure`
    */
   groceryItemsSearch = (
-    query: GroceryItemsSearchParams,
+    query: GroceryItemsSearchParams = {},
     params: RequestParams = {},
   ) =>
     this.request<SearchGroceryItemsResponse, IItemSetOfIFailure>({
@@ -361,7 +364,7 @@ export class Api<
    * @response `400` `IItemSetOfIFailure`
    */
   groceryItemsSuggest = (
-    query: GroceryItemsSuggestParams,
+    query: GroceryItemsSuggestParams = {},
     params: RequestParams = {},
   ) =>
     this.request<IItemSetOfSuggestGroceryItemsResultItem, IItemSetOfIFailure>({
@@ -460,7 +463,7 @@ export class Api<
    * @response `400` `IItemSetOfIFailure`
    */
   groceryStoresList = (
-    query: GroceryStoresListParams,
+    query: GroceryStoresListParams = {},
     params: RequestParams = {},
   ) =>
     this.request<IItemSetOfListGroceryStoresResponse, IItemSetOfIFailure>({
@@ -576,7 +579,7 @@ export class Api<
    * @response `400` `IItemSetOfIFailure`
    */
   homeAssistantSetReminderThawMeat = (
-    query: HomeAssistantSetReminderThawMeatParams,
+    query: HomeAssistantSetReminderThawMeatParams = {},
     params: RequestParams = {},
   ) =>
     this.request<void, IItemSetOfIFailure>({
@@ -629,7 +632,7 @@ export class Api<
    * @response `400` `IItemSetOfIFailure`
    */
   imagesUpload = (
-    query: ImagesUploadParams,
+    query: ImagesUploadParams = {},
     data: {
       /** @format binary */
       file?: File | null;
@@ -672,7 +675,10 @@ export class Api<
    * @response `200` `IItemSetOfListMealPlansResponse`
    * @response `400` `IItemSetOfIFailure`
    */
-  mealPlansList = (query: MealPlansListParams, params: RequestParams = {}) =>
+  mealPlansList = (
+    query: MealPlansListParams = {},
+    params: RequestParams = {},
+  ) =>
     this.request<IItemSetOfListMealPlansResponse, IItemSetOfIFailure>({
       path: `/api/meal-plans`,
       method: "GET",
@@ -786,7 +792,10 @@ export class Api<
    * @response `200` `SearchRecipesResponse`
    * @response `400` `IItemSetOfIFailure`
    */
-  recipesSearch = (query: RecipesSearchParams, params: RequestParams = {}) =>
+  recipesSearch = (
+    query: RecipesSearchParams = {},
+    params: RequestParams = {},
+  ) =>
     this.request<SearchRecipesResponse, IItemSetOfIFailure>({
       path: `/api/recipes`,
       method: "GET",
@@ -823,7 +832,10 @@ export class Api<
    * @response `200` `IItemSetOfSuggestRecipesResultItem`
    * @response `400` `IItemSetOfIFailure`
    */
-  recipesSuggest = (query: RecipesSuggestParams, params: RequestParams = {}) =>
+  recipesSuggest = (
+    query: RecipesSuggestParams = {},
+    params: RequestParams = {},
+  ) =>
     this.request<IItemSetOfSuggestRecipesResultItem, IItemSetOfIFailure>({
       path: `/api/recipes/suggest`,
       method: "GET",
@@ -876,7 +888,7 @@ export class Api<
    * @response `400` `IItemSetOfIFailure`
    */
   recipesListDeleted = (
-    query: RecipesListDeletedParams,
+    query: RecipesListDeletedParams = {},
     params: RequestParams = {},
   ) =>
     this.request<ListDeletedRecipesResponse, IItemSetOfIFailure>({
@@ -967,7 +979,7 @@ export class Api<
    * @response `400` `IItemSetOfIFailure`
    */
   storageLocationsList = (
-    query: StorageLocationsListParams,
+    query: StorageLocationsListParams = {},
     params: RequestParams = {},
   ) =>
     this.request<IItemSetOfListStorageLocationsResponse, IItemSetOfIFailure>({
