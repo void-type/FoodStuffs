@@ -589,7 +589,9 @@ export interface SaveMealPlanRequestRecipe {
   isComplete?: boolean;
 }
 
+/** A UI-friendly message and the entity that was affected during an event. */
 export type EntityResponseOfGetMealPlanResponse = UserMessage & {
+  /** The entity affected during an event. */
   entity?: GetMealPlanResponse | null;
 };
 
@@ -745,7 +747,9 @@ export interface GetRecipeResponseGroceryItem {
   order?: number;
 }
 
+/** A UI-friendly message and the entity that was affected during an event. */
 export type EntityResponseOfGetRecipeResponse = UserMessage & {
+  /** The entity affected during an event. */
   entity?: GetRecipeResponse | null;
 };
 
@@ -775,10 +779,14 @@ export interface SaveRecipeRequestGroceryItem {
   order?: number | null;
 }
 
+/** The recipes in the recycle bin. */
 export interface ListDeletedRecipesResponse {
-  /** @format int32 */
+  /**
+   * Days recipes stay in the recycle bin before they are permanently deleted automatically. Null when automatic deletion is off.
+   * @format int32
+   */
   retentionDays?: number | null;
-  /** A set of items. Can optionally by a page of a full set. */
+  /** The deleted recipes */
   recipes?: IItemSetOfListDeletedRecipesResponseRecipe;
 }
 
@@ -810,14 +818,26 @@ export interface IItemSetOfListDeletedRecipesResponseRecipe {
   totalCount?: number;
 }
 
+/** A recipe in the recycle bin. */
 export interface ListDeletedRecipesResponseRecipe {
-  /** @format int32 */
+  /**
+   * The recipe ID.
+   * @format int32
+   */
   id?: number;
+  /** The recipe name. */
   name?: string;
-  /** @format date-time */
+  /**
+   * When the recipe was moved to the recycle bin.
+   * @format date-time
+   */
   deletedOn?: string | null;
+  /** Who moved the recipe to the recycle bin. */
   deletedBy?: string;
-  /** @format date-time */
+  /**
+   * When the recipe will be permanently deleted automatically. Null when automatic deletion is off.
+   * @format date-time
+   */
   purgeOn?: string | null;
 }
 
@@ -1300,7 +1320,6 @@ export interface RecipesPermanentlyDeleteParams {
    */
   id: number;
 }
-
 
 export interface StorageLocationsListParams {
   /** Name contains (case-insensitive) */
