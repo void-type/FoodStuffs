@@ -52,6 +52,7 @@ import type {AddCategoryToAllRecipesRequest,
   MealPlansGetParams,
   MealPlansListParams,
   MealPlansRemoveRecipeParams,
+  ProblemDetails,
   RecipesDeleteParams,
   RecipesGetParams,
   RecipesListDeletedParams,
@@ -73,6 +74,7 @@ import type {AddCategoryToAllRecipesRequest,
   StorageLocationsGetParams,
   StorageLocationsListParams,
   UserMessage,
+  ValidationProblemDetails,
   WebClientInfo,} from "./data-contracts";
 import { ContentType, HttpClient } from "./http-client";
 import type { RequestParams } from "./http-client";
@@ -88,9 +90,11 @@ export class Api<
    * @summary Get information to bootstrap the SPA client like application name and user data.
    * @request GET:/api/app/info
    * @response `200` `WebClientInfo`
+   * @response `400` `ValidationProblemDetails`
+   * @response `500` `ProblemDetails`
    */
   appGetInfo = (params: RequestParams = {}) =>
-    this.request<WebClientInfo, any>({
+    this.request<WebClientInfo, ValidationProblemDetails | ProblemDetails>({
       path: `/api/app/info`,
       method: "GET",
       format: "json",
@@ -104,9 +108,11 @@ export class Api<
    * @summary Get the version of the application.
    * @request GET:/api/app/version
    * @response `200` `AppVersion`
+   * @response `400` `ValidationProblemDetails`
+   * @response `500` `ProblemDetails`
    */
   appGetVersion = (params: RequestParams = {}) =>
-    this.request<AppVersion, any>({
+    this.request<AppVersion, ValidationProblemDetails | ProblemDetails>({
       path: `/api/app/version`,
       method: "GET",
       format: "json",
@@ -120,9 +126,11 @@ export class Api<
    * @summary Rebuild the search indexes.
    * @request POST:/api/app/rebuild-indexes
    * @response `200` `UserMessage`
+   * @response `400` `ValidationProblemDetails`
+   * @response `500` `ProblemDetails`
    */
   appRebuildIndexes = (params: RequestParams = {}) =>
-    this.request<UserMessage, any>({
+    this.request<UserMessage, ValidationProblemDetails | ProblemDetails>({
       path: `/api/app/rebuild-indexes`,
       method: "POST",
       format: "json",
@@ -137,12 +145,16 @@ export class Api<
    * @request GET:/api/categories
    * @response `200` `IItemSetOfListCategoriesResponse`
    * @response `400` `IItemSetOfIFailure`
+   * @response `500` `ProblemDetails`
    */
   categoriesList = (
     query: CategoriesListParams = {},
     params: RequestParams = {},
   ) =>
-    this.request<IItemSetOfListCategoriesResponse, IItemSetOfIFailure>({
+    this.request<
+      IItemSetOfListCategoriesResponse,
+      IItemSetOfIFailure | ProblemDetails
+    >({
       path: `/api/categories`,
       method: "GET",
       query: query,
@@ -158,9 +170,10 @@ export class Api<
    * @request POST:/api/categories
    * @response `200` `EntityMessageOfInteger`
    * @response `400` `IItemSetOfIFailure`
+   * @response `500` `ProblemDetails`
    */
   categoriesSave = (data: SaveCategoryRequest, params: RequestParams = {}) =>
-    this.request<EntityMessageOfInteger, IItemSetOfIFailure>({
+    this.request<EntityMessageOfInteger, IItemSetOfIFailure | ProblemDetails>({
       path: `/api/categories`,
       method: "POST",
       body: data,
@@ -177,9 +190,10 @@ export class Api<
    * @request GET:/api/categories/{id}
    * @response `200` `GetCategoryResponse`
    * @response `400` `IItemSetOfIFailure`
+   * @response `500` `ProblemDetails`
    */
   categoriesGet = ({ id }: CategoriesGetParams, params: RequestParams = {}) =>
-    this.request<GetCategoryResponse, IItemSetOfIFailure>({
+    this.request<GetCategoryResponse, IItemSetOfIFailure | ProblemDetails>({
       path: `/api/categories/${id}`,
       method: "GET",
       format: "json",
@@ -194,12 +208,13 @@ export class Api<
    * @request DELETE:/api/categories/{id}
    * @response `200` `EntityMessageOfInteger`
    * @response `400` `IItemSetOfIFailure`
+   * @response `500` `ProblemDetails`
    */
   categoriesDelete = (
     { id }: CategoriesDeleteParams,
     params: RequestParams = {},
   ) =>
-    this.request<EntityMessageOfInteger, IItemSetOfIFailure>({
+    this.request<EntityMessageOfInteger, IItemSetOfIFailure | ProblemDetails>({
       path: `/api/categories/${id}`,
       method: "DELETE",
       format: "json",
@@ -214,12 +229,13 @@ export class Api<
    * @request POST:/api/categories/add-to-all-recipes
    * @response `200` `EntityMessageOfInteger`
    * @response `400` `IItemSetOfIFailure`
+   * @response `500` `ProblemDetails`
    */
   categoriesAddToAllRecipes = (
     data: AddCategoryToAllRecipesRequest,
     params: RequestParams = {},
   ) =>
-    this.request<EntityMessageOfInteger, IItemSetOfIFailure>({
+    this.request<EntityMessageOfInteger, IItemSetOfIFailure | ProblemDetails>({
       path: `/api/categories/add-to-all-recipes`,
       method: "POST",
       body: data,
@@ -236,12 +252,16 @@ export class Api<
    * @request GET:/api/grocery-aisles
    * @response `200` `IItemSetOfListGroceryAislesResponse`
    * @response `400` `IItemSetOfIFailure`
+   * @response `500` `ProblemDetails`
    */
   groceryAislesList = (
     query: GroceryAislesListParams = {},
     params: RequestParams = {},
   ) =>
-    this.request<IItemSetOfListGroceryAislesResponse, IItemSetOfIFailure>({
+    this.request<
+      IItemSetOfListGroceryAislesResponse,
+      IItemSetOfIFailure | ProblemDetails
+    >({
       path: `/api/grocery-aisles`,
       method: "GET",
       query: query,
@@ -257,12 +277,13 @@ export class Api<
    * @request POST:/api/grocery-aisles
    * @response `200` `EntityMessageOfInteger`
    * @response `400` `IItemSetOfIFailure`
+   * @response `500` `ProblemDetails`
    */
   groceryAislesSave = (
     data: SaveGroceryAisleRequest,
     params: RequestParams = {},
   ) =>
-    this.request<EntityMessageOfInteger, IItemSetOfIFailure>({
+    this.request<EntityMessageOfInteger, IItemSetOfIFailure | ProblemDetails>({
       path: `/api/grocery-aisles`,
       method: "POST",
       body: data,
@@ -279,12 +300,13 @@ export class Api<
    * @request GET:/api/grocery-aisles/{id}
    * @response `200` `GetGroceryAisleResponse`
    * @response `400` `IItemSetOfIFailure`
+   * @response `500` `ProblemDetails`
    */
   groceryAislesGet = (
     { id }: GroceryAislesGetParams,
     params: RequestParams = {},
   ) =>
-    this.request<GetGroceryAisleResponse, IItemSetOfIFailure>({
+    this.request<GetGroceryAisleResponse, IItemSetOfIFailure | ProblemDetails>({
       path: `/api/grocery-aisles/${id}`,
       method: "GET",
       format: "json",
@@ -299,12 +321,13 @@ export class Api<
    * @request DELETE:/api/grocery-aisles/{id}
    * @response `200` `EntityMessageOfInteger`
    * @response `400` `IItemSetOfIFailure`
+   * @response `500` `ProblemDetails`
    */
   groceryAislesDelete = (
     { id }: GroceryAislesDeleteParams,
     params: RequestParams = {},
   ) =>
-    this.request<EntityMessageOfInteger, IItemSetOfIFailure>({
+    this.request<EntityMessageOfInteger, IItemSetOfIFailure | ProblemDetails>({
       path: `/api/grocery-aisles/${id}`,
       method: "DELETE",
       format: "json",
@@ -319,12 +342,16 @@ export class Api<
    * @request GET:/api/grocery-items
    * @response `200` `SearchGroceryItemsResponse`
    * @response `400` `IItemSetOfIFailure`
+   * @response `500` `ProblemDetails`
    */
   groceryItemsSearch = (
     query: GroceryItemsSearchParams = {},
     params: RequestParams = {},
   ) =>
-    this.request<SearchGroceryItemsResponse, IItemSetOfIFailure>({
+    this.request<
+      SearchGroceryItemsResponse,
+      IItemSetOfIFailure | ProblemDetails
+    >({
       path: `/api/grocery-items`,
       method: "GET",
       query: query,
@@ -340,12 +367,13 @@ export class Api<
    * @request POST:/api/grocery-items
    * @response `200` `EntityMessageOfInteger`
    * @response `400` `IItemSetOfIFailure`
+   * @response `500` `ProblemDetails`
    */
   groceryItemsSave = (
     data: SaveGroceryItemRequest,
     params: RequestParams = {},
   ) =>
-    this.request<EntityMessageOfInteger, IItemSetOfIFailure>({
+    this.request<EntityMessageOfInteger, IItemSetOfIFailure | ProblemDetails>({
       path: `/api/grocery-items`,
       method: "POST",
       body: data,
@@ -362,12 +390,16 @@ export class Api<
    * @request GET:/api/grocery-items/suggest
    * @response `200` `IItemSetOfSuggestGroceryItemsResultItem`
    * @response `400` `IItemSetOfIFailure`
+   * @response `500` `ProblemDetails`
    */
   groceryItemsSuggest = (
     query: GroceryItemsSuggestParams = {},
     params: RequestParams = {},
   ) =>
-    this.request<IItemSetOfSuggestGroceryItemsResultItem, IItemSetOfIFailure>({
+    this.request<
+      IItemSetOfSuggestGroceryItemsResultItem,
+      IItemSetOfIFailure | ProblemDetails
+    >({
       path: `/api/grocery-items/suggest`,
       method: "GET",
       query: query,
@@ -383,12 +415,13 @@ export class Api<
    * @request GET:/api/grocery-items/{id}
    * @response `200` `GetGroceryItemResponse`
    * @response `400` `IItemSetOfIFailure`
+   * @response `500` `ProblemDetails`
    */
   groceryItemsGet = (
     { id }: GroceryItemsGetParams,
     params: RequestParams = {},
   ) =>
-    this.request<GetGroceryItemResponse, IItemSetOfIFailure>({
+    this.request<GetGroceryItemResponse, IItemSetOfIFailure | ProblemDetails>({
       path: `/api/grocery-items/${id}`,
       method: "GET",
       format: "json",
@@ -403,12 +436,13 @@ export class Api<
    * @request DELETE:/api/grocery-items/{id}
    * @response `200` `EntityMessageOfInteger`
    * @response `400` `IItemSetOfIFailure`
+   * @response `500` `ProblemDetails`
    */
   groceryItemsDelete = (
     { id }: GroceryItemsDeleteParams,
     params: RequestParams = {},
   ) =>
-    this.request<EntityMessageOfInteger, IItemSetOfIFailure>({
+    this.request<EntityMessageOfInteger, IItemSetOfIFailure | ProblemDetails>({
       path: `/api/grocery-items/${id}`,
       method: "DELETE",
       format: "json",
@@ -423,12 +457,13 @@ export class Api<
    * @request POST:/api/grocery-items/inventory
    * @response `200` `EntityMessageOfInteger`
    * @response `400` `IItemSetOfIFailure`
+   * @response `500` `ProblemDetails`
    */
   groceryItemsSaveInventory = (
     data: SaveGroceryItemInventoryRequest,
     params: RequestParams = {},
   ) =>
-    this.request<EntityMessageOfInteger, IItemSetOfIFailure>({
+    this.request<EntityMessageOfInteger, IItemSetOfIFailure | ProblemDetails>({
       path: `/api/grocery-items/inventory`,
       method: "POST",
       body: data,
@@ -444,9 +479,11 @@ export class Api<
    * @summary Rebuild the grocery item search index.
    * @request POST:/api/grocery-items/rebuild-index
    * @response `200` `UserMessage`
+   * @response `400` `ValidationProblemDetails`
+   * @response `500` `ProblemDetails`
    */
   groceryItemsRebuild = (params: RequestParams = {}) =>
-    this.request<UserMessage, any>({
+    this.request<UserMessage, ValidationProblemDetails | ProblemDetails>({
       path: `/api/grocery-items/rebuild-index`,
       method: "POST",
       format: "json",
@@ -461,12 +498,16 @@ export class Api<
    * @request GET:/api/grocery-stores
    * @response `200` `IItemSetOfListGroceryStoresResponse`
    * @response `400` `IItemSetOfIFailure`
+   * @response `500` `ProblemDetails`
    */
   groceryStoresList = (
     query: GroceryStoresListParams = {},
     params: RequestParams = {},
   ) =>
-    this.request<IItemSetOfListGroceryStoresResponse, IItemSetOfIFailure>({
+    this.request<
+      IItemSetOfListGroceryStoresResponse,
+      IItemSetOfIFailure | ProblemDetails
+    >({
       path: `/api/grocery-stores`,
       method: "GET",
       query: query,
@@ -482,12 +523,13 @@ export class Api<
    * @request POST:/api/grocery-stores
    * @response `200` `EntityMessageOfInteger`
    * @response `400` `IItemSetOfIFailure`
+   * @response `500` `ProblemDetails`
    */
   groceryStoresSave = (
     data: SaveGroceryStoreRequest,
     params: RequestParams = {},
   ) =>
-    this.request<EntityMessageOfInteger, IItemSetOfIFailure>({
+    this.request<EntityMessageOfInteger, IItemSetOfIFailure | ProblemDetails>({
       path: `/api/grocery-stores`,
       method: "POST",
       body: data,
@@ -504,12 +546,13 @@ export class Api<
    * @request GET:/api/grocery-stores/{id}
    * @response `200` `GetGroceryStoreResponse`
    * @response `400` `IItemSetOfIFailure`
+   * @response `500` `ProblemDetails`
    */
   groceryStoresGet = (
     { id }: GroceryStoresGetParams,
     params: RequestParams = {},
   ) =>
-    this.request<GetGroceryStoreResponse, IItemSetOfIFailure>({
+    this.request<GetGroceryStoreResponse, IItemSetOfIFailure | ProblemDetails>({
       path: `/api/grocery-stores/${id}`,
       method: "GET",
       format: "json",
@@ -524,12 +567,13 @@ export class Api<
    * @request DELETE:/api/grocery-stores/{id}
    * @response `200` `EntityMessageOfInteger`
    * @response `400` `IItemSetOfIFailure`
+   * @response `500` `ProblemDetails`
    */
   groceryStoresDelete = (
     { id }: GroceryStoresDeleteParams,
     params: RequestParams = {},
   ) =>
-    this.request<EntityMessageOfInteger, IItemSetOfIFailure>({
+    this.request<EntityMessageOfInteger, IItemSetOfIFailure | ProblemDetails>({
       path: `/api/grocery-stores/${id}`,
       method: "DELETE",
       format: "json",
@@ -543,9 +587,11 @@ export class Api<
    * @summary Get whether Home Assistant integration is enabled. This can be used by the client to conditionally show Home Assistant-related features.
    * @request GET:/api/home-assistant/is-enabled
    * @response `200` `boolean`
+   * @response `400` `ValidationProblemDetails`
+   * @response `500` `ProblemDetails`
    */
   homeAssistantIsEnabled = (params: RequestParams = {}) =>
-    this.request<boolean, any>({
+    this.request<boolean, ValidationProblemDetails | ProblemDetails>({
       path: `/api/home-assistant/is-enabled`,
       method: "GET",
       format: "json",
@@ -560,9 +606,10 @@ export class Api<
    * @request GET:/api/home-assistant/reminder-thaw-meat-state
    * @response `200` `boolean`
    * @response `400` `IItemSetOfIFailure`
+   * @response `500` `ProblemDetails`
    */
   homeAssistantGetReminderThawMeatState = (params: RequestParams = {}) =>
-    this.request<boolean, IItemSetOfIFailure>({
+    this.request<boolean, IItemSetOfIFailure | ProblemDetails>({
       path: `/api/home-assistant/reminder-thaw-meat-state`,
       method: "GET",
       format: "json",
@@ -577,12 +624,13 @@ export class Api<
    * @request POST:/api/home-assistant/set-reminder-thaw-meat
    * @response `200` `void`
    * @response `400` `IItemSetOfIFailure`
+   * @response `500` `ProblemDetails`
    */
   homeAssistantSetReminderThawMeat = (
     query: HomeAssistantSetReminderThawMeatParams = {},
     params: RequestParams = {},
   ) =>
-    this.request<void, IItemSetOfIFailure>({
+    this.request<void, IItemSetOfIFailure | ProblemDetails>({
       path: `/api/home-assistant/set-reminder-thaw-meat`,
       method: "POST",
       query: query,
@@ -597,9 +645,10 @@ export class Api<
    * @request GET:/api/images/{name}
    * @response `200` `File`
    * @response `400` `IItemSetOfIFailure`
+   * @response `500` `ProblemDetails`
    */
   imagesGet = ({ name }: ImagesGetParams, params: RequestParams = {}) =>
-    this.request<Blob, IItemSetOfIFailure>({
+    this.request<Blob, IItemSetOfIFailure | ProblemDetails>({
       path: `/api/images/${name}`,
       method: "GET",
       ...params,
@@ -613,9 +662,10 @@ export class Api<
    * @request DELETE:/api/images/{name}
    * @response `200` `EntityMessageOfString`
    * @response `400` `IItemSetOfIFailure`
+   * @response `500` `ProblemDetails`
    */
   imagesDelete = ({ name }: ImagesDeleteParams, params: RequestParams = {}) =>
-    this.request<EntityMessageOfString, IItemSetOfIFailure>({
+    this.request<EntityMessageOfString, IItemSetOfIFailure | ProblemDetails>({
       path: `/api/images/${name}`,
       method: "DELETE",
       format: "json",
@@ -630,6 +680,7 @@ export class Api<
    * @request POST:/api/images
    * @response `200` `EntityMessageOfString`
    * @response `400` `IItemSetOfIFailure`
+   * @response `500` `ProblemDetails`
    */
   imagesUpload = (
     query: ImagesUploadParams = {},
@@ -639,7 +690,7 @@ export class Api<
     },
     params: RequestParams = {},
   ) =>
-    this.request<EntityMessageOfString, IItemSetOfIFailure>({
+    this.request<EntityMessageOfString, IItemSetOfIFailure | ProblemDetails>({
       path: `/api/images`,
       method: "POST",
       query: query,
@@ -657,9 +708,10 @@ export class Api<
    * @request POST:/api/images/pin/{name}
    * @response `200` `EntityMessageOfString`
    * @response `400` `IItemSetOfIFailure`
+   * @response `500` `ProblemDetails`
    */
   imagesPin = ({ name }: ImagesPinParams, params: RequestParams = {}) =>
-    this.request<EntityMessageOfString, IItemSetOfIFailure>({
+    this.request<EntityMessageOfString, IItemSetOfIFailure | ProblemDetails>({
       path: `/api/images/pin/${name}`,
       method: "POST",
       format: "json",
@@ -674,12 +726,16 @@ export class Api<
    * @request GET:/api/meal-plans
    * @response `200` `IItemSetOfListMealPlansResponse`
    * @response `400` `IItemSetOfIFailure`
+   * @response `500` `ProblemDetails`
    */
   mealPlansList = (
     query: MealPlansListParams = {},
     params: RequestParams = {},
   ) =>
-    this.request<IItemSetOfListMealPlansResponse, IItemSetOfIFailure>({
+    this.request<
+      IItemSetOfListMealPlansResponse,
+      IItemSetOfIFailure | ProblemDetails
+    >({
       path: `/api/meal-plans`,
       method: "GET",
       query: query,
@@ -695,9 +751,10 @@ export class Api<
    * @request POST:/api/meal-plans
    * @response `200` `EntityMessageOfInteger`
    * @response `400` `IItemSetOfIFailure`
+   * @response `500` `ProblemDetails`
    */
   mealPlansSave = (data: SaveMealPlanRequest, params: RequestParams = {}) =>
-    this.request<EntityMessageOfInteger, IItemSetOfIFailure>({
+    this.request<EntityMessageOfInteger, IItemSetOfIFailure | ProblemDetails>({
       path: `/api/meal-plans`,
       method: "POST",
       body: data,
@@ -714,9 +771,10 @@ export class Api<
    * @request GET:/api/meal-plans/{id}
    * @response `200` `GetMealPlanResponse`
    * @response `400` `IItemSetOfIFailure`
+   * @response `500` `ProblemDetails`
    */
   mealPlansGet = ({ id }: MealPlansGetParams, params: RequestParams = {}) =>
-    this.request<GetMealPlanResponse, IItemSetOfIFailure>({
+    this.request<GetMealPlanResponse, IItemSetOfIFailure | ProblemDetails>({
       path: `/api/meal-plans/${id}`,
       method: "GET",
       format: "json",
@@ -731,12 +789,13 @@ export class Api<
    * @request DELETE:/api/meal-plans/{id}
    * @response `200` `EntityMessageOfInteger`
    * @response `400` `IItemSetOfIFailure`
+   * @response `500` `ProblemDetails`
    */
   mealPlansDelete = (
     { id }: MealPlansDeleteParams,
     params: RequestParams = {},
   ) =>
-    this.request<EntityMessageOfInteger, IItemSetOfIFailure>({
+    this.request<EntityMessageOfInteger, IItemSetOfIFailure | ProblemDetails>({
       path: `/api/meal-plans/${id}`,
       method: "DELETE",
       format: "json",
@@ -751,12 +810,16 @@ export class Api<
    * @request POST:/api/meal-plans/{id}/add-recipe/{recipeId}
    * @response `200` `EntityResponseOfGetMealPlanResponse`
    * @response `400` `IItemSetOfIFailure`
+   * @response `500` `ProblemDetails`
    */
   mealPlansAddRecipe = (
     { id, recipeId }: MealPlansAddRecipeParams,
     params: RequestParams = {},
   ) =>
-    this.request<EntityResponseOfGetMealPlanResponse, IItemSetOfIFailure>({
+    this.request<
+      EntityResponseOfGetMealPlanResponse,
+      IItemSetOfIFailure | ProblemDetails
+    >({
       path: `/api/meal-plans/${id}/add-recipe/${recipeId}`,
       method: "POST",
       format: "json",
@@ -771,12 +834,16 @@ export class Api<
    * @request POST:/api/meal-plans/{id}/remove-recipe/{recipeId}
    * @response `200` `EntityResponseOfGetMealPlanResponse`
    * @response `400` `IItemSetOfIFailure`
+   * @response `500` `ProblemDetails`
    */
   mealPlansRemoveRecipe = (
     { id, recipeId }: MealPlansRemoveRecipeParams,
     params: RequestParams = {},
   ) =>
-    this.request<EntityResponseOfGetMealPlanResponse, IItemSetOfIFailure>({
+    this.request<
+      EntityResponseOfGetMealPlanResponse,
+      IItemSetOfIFailure | ProblemDetails
+    >({
       path: `/api/meal-plans/${id}/remove-recipe/${recipeId}`,
       method: "POST",
       format: "json",
@@ -791,12 +858,13 @@ export class Api<
    * @request GET:/api/recipes
    * @response `200` `SearchRecipesResponse`
    * @response `400` `IItemSetOfIFailure`
+   * @response `500` `ProblemDetails`
    */
   recipesSearch = (
     query: RecipesSearchParams = {},
     params: RequestParams = {},
   ) =>
-    this.request<SearchRecipesResponse, IItemSetOfIFailure>({
+    this.request<SearchRecipesResponse, IItemSetOfIFailure | ProblemDetails>({
       path: `/api/recipes`,
       method: "GET",
       query: query,
@@ -812,9 +880,13 @@ export class Api<
    * @request POST:/api/recipes
    * @response `200` `EntityResponseOfGetRecipeResponse`
    * @response `400` `IItemSetOfIFailure`
+   * @response `500` `ProblemDetails`
    */
   recipesSave = (data: SaveRecipeRequest, params: RequestParams = {}) =>
-    this.request<EntityResponseOfGetRecipeResponse, IItemSetOfIFailure>({
+    this.request<
+      EntityResponseOfGetRecipeResponse,
+      IItemSetOfIFailure | ProblemDetails
+    >({
       path: `/api/recipes`,
       method: "POST",
       body: data,
@@ -831,12 +903,16 @@ export class Api<
    * @request GET:/api/recipes/suggest
    * @response `200` `IItemSetOfSuggestRecipesResultItem`
    * @response `400` `IItemSetOfIFailure`
+   * @response `500` `ProblemDetails`
    */
   recipesSuggest = (
     query: RecipesSuggestParams = {},
     params: RequestParams = {},
   ) =>
-    this.request<IItemSetOfSuggestRecipesResultItem, IItemSetOfIFailure>({
+    this.request<
+      IItemSetOfSuggestRecipesResultItem,
+      IItemSetOfIFailure | ProblemDetails
+    >({
       path: `/api/recipes/suggest`,
       method: "GET",
       query: query,
@@ -852,9 +928,10 @@ export class Api<
    * @request GET:/api/recipes/{id}
    * @response `200` `GetRecipeResponse`
    * @response `400` `IItemSetOfIFailure`
+   * @response `500` `ProblemDetails`
    */
   recipesGet = ({ id }: RecipesGetParams, params: RequestParams = {}) =>
-    this.request<GetRecipeResponse, IItemSetOfIFailure>({
+    this.request<GetRecipeResponse, IItemSetOfIFailure | ProblemDetails>({
       path: `/api/recipes/${id}`,
       method: "GET",
       format: "json",
@@ -869,9 +946,10 @@ export class Api<
    * @request DELETE:/api/recipes/{id}
    * @response `200` `EntityMessageOfInteger`
    * @response `400` `IItemSetOfIFailure`
+   * @response `500` `ProblemDetails`
    */
   recipesDelete = ({ id }: RecipesDeleteParams, params: RequestParams = {}) =>
-    this.request<EntityMessageOfInteger, IItemSetOfIFailure>({
+    this.request<EntityMessageOfInteger, IItemSetOfIFailure | ProblemDetails>({
       path: `/api/recipes/${id}`,
       method: "DELETE",
       format: "json",
@@ -886,12 +964,16 @@ export class Api<
    * @request GET:/api/recipes/deleted
    * @response `200` `ListDeletedRecipesResponse`
    * @response `400` `IItemSetOfIFailure`
+   * @response `500` `ProblemDetails`
    */
   recipesListDeleted = (
     query: RecipesListDeletedParams = {},
     params: RequestParams = {},
   ) =>
-    this.request<ListDeletedRecipesResponse, IItemSetOfIFailure>({
+    this.request<
+      ListDeletedRecipesResponse,
+      IItemSetOfIFailure | ProblemDetails
+    >({
       path: `/api/recipes/deleted`,
       method: "GET",
       query: query,
@@ -907,9 +989,10 @@ export class Api<
    * @request DELETE:/api/recipes/deleted
    * @response `200` `UserMessage`
    * @response `400` `IItemSetOfIFailure`
+   * @response `500` `ProblemDetails`
    */
   recipesEmptyRecycleBin = (params: RequestParams = {}) =>
-    this.request<UserMessage, IItemSetOfIFailure>({
+    this.request<UserMessage, IItemSetOfIFailure | ProblemDetails>({
       path: `/api/recipes/deleted`,
       method: "DELETE",
       format: "json",
@@ -924,9 +1007,10 @@ export class Api<
    * @request POST:/api/recipes/{id}/restore
    * @response `200` `EntityMessageOfInteger`
    * @response `400` `IItemSetOfIFailure`
+   * @response `500` `ProblemDetails`
    */
   recipesRestore = ({ id }: RecipesRestoreParams, params: RequestParams = {}) =>
-    this.request<EntityMessageOfInteger, IItemSetOfIFailure>({
+    this.request<EntityMessageOfInteger, IItemSetOfIFailure | ProblemDetails>({
       path: `/api/recipes/${id}/restore`,
       method: "POST",
       format: "json",
@@ -941,12 +1025,13 @@ export class Api<
    * @request DELETE:/api/recipes/{id}/permanent
    * @response `200` `EntityMessageOfInteger`
    * @response `400` `IItemSetOfIFailure`
+   * @response `500` `ProblemDetails`
    */
   recipesPermanentlyDelete = (
     { id }: RecipesPermanentlyDeleteParams,
     params: RequestParams = {},
   ) =>
-    this.request<EntityMessageOfInteger, IItemSetOfIFailure>({
+    this.request<EntityMessageOfInteger, IItemSetOfIFailure | ProblemDetails>({
       path: `/api/recipes/${id}/permanent`,
       method: "DELETE",
       format: "json",
@@ -960,9 +1045,11 @@ export class Api<
    * @summary Rebuild the recipe search index.
    * @request POST:/api/recipes/rebuild-index
    * @response `200` `UserMessage`
+   * @response `400` `ValidationProblemDetails`
+   * @response `500` `ProblemDetails`
    */
   recipesRebuild = (params: RequestParams = {}) =>
-    this.request<UserMessage, any>({
+    this.request<UserMessage, ValidationProblemDetails | ProblemDetails>({
       path: `/api/recipes/rebuild-index`,
       method: "POST",
       format: "json",
@@ -977,12 +1064,16 @@ export class Api<
    * @request GET:/api/storage-locations
    * @response `200` `IItemSetOfListStorageLocationsResponse`
    * @response `400` `IItemSetOfIFailure`
+   * @response `500` `ProblemDetails`
    */
   storageLocationsList = (
     query: StorageLocationsListParams = {},
     params: RequestParams = {},
   ) =>
-    this.request<IItemSetOfListStorageLocationsResponse, IItemSetOfIFailure>({
+    this.request<
+      IItemSetOfListStorageLocationsResponse,
+      IItemSetOfIFailure | ProblemDetails
+    >({
       path: `/api/storage-locations`,
       method: "GET",
       query: query,
@@ -998,12 +1089,13 @@ export class Api<
    * @request POST:/api/storage-locations
    * @response `200` `EntityMessageOfInteger`
    * @response `400` `IItemSetOfIFailure`
+   * @response `500` `ProblemDetails`
    */
   storageLocationsSave = (
     data: SaveStorageLocationRequest,
     params: RequestParams = {},
   ) =>
-    this.request<EntityMessageOfInteger, IItemSetOfIFailure>({
+    this.request<EntityMessageOfInteger, IItemSetOfIFailure | ProblemDetails>({
       path: `/api/storage-locations`,
       method: "POST",
       body: data,
@@ -1020,12 +1112,16 @@ export class Api<
    * @request GET:/api/storage-locations/{id}
    * @response `200` `GetStorageLocationResponse`
    * @response `400` `IItemSetOfIFailure`
+   * @response `500` `ProblemDetails`
    */
   storageLocationsGet = (
     { id }: StorageLocationsGetParams,
     params: RequestParams = {},
   ) =>
-    this.request<GetStorageLocationResponse, IItemSetOfIFailure>({
+    this.request<
+      GetStorageLocationResponse,
+      IItemSetOfIFailure | ProblemDetails
+    >({
       path: `/api/storage-locations/${id}`,
       method: "GET",
       format: "json",
@@ -1040,12 +1136,13 @@ export class Api<
    * @request DELETE:/api/storage-locations/{id}
    * @response `200` `EntityMessageOfInteger`
    * @response `400` `IItemSetOfIFailure`
+   * @response `500` `ProblemDetails`
    */
   storageLocationsDelete = (
     { id }: StorageLocationsDeleteParams,
     params: RequestParams = {},
   ) =>
-    this.request<EntityMessageOfInteger, IItemSetOfIFailure>({
+    this.request<EntityMessageOfInteger, IItemSetOfIFailure | ProblemDetails>({
       path: `/api/storage-locations/${id}`,
       method: "DELETE",
       format: "json",

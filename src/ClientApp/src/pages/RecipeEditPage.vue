@@ -2,7 +2,6 @@
 import type {
   EntityResponseOfGetRecipeResponse,
   GetRecipeResponse,
-  IItemSetOfIFailure,
 } from '@/api/data-contracts';
 import type { HttpResponse } from '@/api/http-client';
 import type RecipeWorking from '@/models/RecipeWorking';
@@ -106,7 +105,7 @@ async function fetchRecipe() {
 
 async function onRecipeSave(recipe: RecipeWorking) {
   async function onPostSave(
-    response: HttpResponse<EntityResponseOfGetRecipeResponse, IItemSetOfIFailure>,
+    response: HttpResponse<EntityResponseOfGetRecipeResponse, unknown>,
   ) {
     if (response.data.message) {
       messageStore.setSuccessMessage(response.data.message);
