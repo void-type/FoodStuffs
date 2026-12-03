@@ -15,6 +15,7 @@ on:
       - '.config/**'
       - 'build/build.ps1'
       - 'build/buildSettings.ps1'
+      - 'build/releaseNotes.ps1'
       - '.github/workflows/ci.yml'
   # Run manually from main to tag and create a GitHub release.
   workflow_dispatch:
@@ -60,12 +61,27 @@ jobs:
         id: version
         run: echo "version=$(dotnet nbgv get-version -v NuGetPackageVersion)" >> "$GITHUB_OUTPUT"
 
+      # Lists the commits since the previous release tag. Needs the full history and tags that this job checked out.
+      - name: Generate release notes
+        shell: pwsh
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: ./build/releaseNotes.ps1 -Version $env:VERSION
+
       - name: Coverage summary
         if: ${{ !cancelled() }}
         shell: pwsh
         run: |
           $summary = './artifacts/testCoverage/SummaryGithub.md'
           if (Test-Path $summary) { Get-Content $summary | Add-Content $env:GITHUB_STEP_SUMMARY }
+
+      - name: Upload release notes
+        uses: actions/upload-artifact@v4
+        with:
+          name: release-notes
+          path: artifacts/release-notes.md
+          if-no-files-found: error
+          retention-days: 14
 
       - name: Upload test results
         if: ${{ !cancelled() }}
@@ -85,6 +101,11 @@ jobs:
     permissions:
       contents: write # create the tag and GitHub release
     steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: release-notes
+          path: release-notes
+
       - name: Tag and create GitHub release
         env:
           GH_TOKEN: ${{ github.token }}
@@ -97,5 +118,5 @@ jobs:
               --repo "$GITHUB_REPOSITORY" \
               --target "$GITHUB_SHA" \
               --title "v$VERSION" \
-              --generate-notes
+              --notes-file release-notes/release-notes.md
           fi
