@@ -270,4 +270,6 @@ __pycache__/
 # App
 appsettings*.json
 !appsettings.example.json
+# The E2E settings hold no secrets: Home Assistant is off and its host is invalid.
+!appsettings.E2E.json
 .claude/settings.local.json
