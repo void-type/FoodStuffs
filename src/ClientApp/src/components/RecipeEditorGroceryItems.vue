@@ -154,6 +154,7 @@ onBeforeUnmount(() => {
         <div :id="`item-${item.uiKey}-accordion-header`" class="h2 accordion-header">
           <button
             class="accordion-button collapsed"
+            :class="{ 'text-danger': isFieldInError(`groceryItems-${item.id}-quantity`) }"
             type="button"
             data-bs-toggle="collapse"
             :data-bs-target="`#item-${item.uiKey}-accordion-collapse`"
@@ -188,6 +189,7 @@ onBeforeUnmount(() => {
               label="Quantity"
               class="g-col-12 g-col-md-6"
               :min="1"
+              :invalid="isFieldInError(`groceryItems-${item.id}-quantity`)"
             />
             <GroceryItemInventoryQuantity
               v-if="item.id"
