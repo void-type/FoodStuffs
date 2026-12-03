@@ -11,14 +11,16 @@ public class SaveMealPlanRequestValidatorTests
     {
         var excludedItems = new List<SaveMealPlanRequestExcludedGroceryItem>
         {
-            new(1, null),
+            new(1, 1),
+            new(2, null),
+            new(3, null),
         };
         var request = new SaveMealPlanRequest(0, "Plan", excludedItems, null);
         var validator = new SaveMealPlanRequestValidator();
         var result = validator.Validate(request);
 
         Assert.True(result.IsFailed);
-        Assert.Contains(result.Failures, x => x.UiHandle == "excludedGroceryItemsQuantity");
+        Assert.Equal(["excludedGroceryItems-2-quantity", "excludedGroceryItems-3-quantity"], result.Failures.Select(x => x.UiHandle));
     }
 
     [Theory]
@@ -28,14 +30,16 @@ public class SaveMealPlanRequestValidatorTests
     {
         var excludedItems = new List<SaveMealPlanRequestExcludedGroceryItem>
         {
-            new(1, quantity),
+            new(1, 1),
+            new(2, quantity),
+            new(3, quantity),
         };
         var request = new SaveMealPlanRequest(0, "Plan", excludedItems, null);
         var validator = new SaveMealPlanRequestValidator();
         var result = validator.Validate(request);
 
         Assert.True(result.IsFailed);
-        Assert.Contains(result.Failures, x => x.UiHandle == "excludedGroceryItemsQuantity");
+        Assert.Equal(["excludedGroceryItems-2-quantity", "excludedGroceryItems-3-quantity"], result.Failures.Select(x => x.UiHandle));
     }
 
     [Fact]
