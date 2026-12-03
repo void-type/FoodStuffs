@@ -26,7 +26,7 @@ public class MealPlansController : ApiControllerBase
     [HttpGet]
     [ProducesResponseType(typeof(IItemSet<ListMealPlansResponse>), 200)]
     [ProducesResponseType(typeof(IItemSet<IFailure>), 400)]
-    public async Task<IActionResult> ListAsync([FromServices] ListMealPlansHandler listHandler, bool isPagingEnabled = true, int page = 1, int take = 30)
+    public async Task<IActionResult> ListAsync(ListMealPlansHandler listHandler, bool isPagingEnabled = true, int page = 1, int take = 30)
     {
         var request = new ListMealPlansRequest(
             IsPagingEnabled: isPagingEnabled,
@@ -50,7 +50,7 @@ public class MealPlansController : ApiControllerBase
     [HttpGet("{id}")]
     [ProducesResponseType(typeof(GetMealPlanResponse), 200)]
     [ProducesResponseType(typeof(IItemSet<IFailure>), 400)]
-    public async Task<IActionResult> GetAsync([FromServices] GetMealPlanHandler getHandler, int id)
+    public async Task<IActionResult> GetAsync(GetMealPlanHandler getHandler, int id)
     {
         var request = new GetMealPlanRequest(id);
 
@@ -67,7 +67,7 @@ public class MealPlansController : ApiControllerBase
     [HttpPost]
     [ProducesResponseType(typeof(EntityMessage<int>), 200)]
     [ProducesResponseType(typeof(IItemSet<IFailure>), 400)]
-    public async Task<IActionResult> SaveAsync([FromServices] SaveMealPlanHandler saveHandler, [FromBody] SaveMealPlanRequest request)
+    public async Task<IActionResult> SaveAsync(SaveMealPlanHandler saveHandler, SaveMealPlanRequest request)
     {
         return await saveHandler
             .Handle(request)
@@ -83,7 +83,7 @@ public class MealPlansController : ApiControllerBase
     [HttpPost("{id}/add-recipe/{recipeId}")]
     [ProducesResponseType(typeof(EntityResponse<GetMealPlanResponse>), 200)]
     [ProducesResponseType(typeof(IItemSet<IFailure>), 400)]
-    public async Task<IActionResult> AddRecipeAsync([FromServices] AddMealPlanRecipeHandler addRecipeHandler, int id, int recipeId)
+    public async Task<IActionResult> AddRecipeAsync(AddMealPlanRecipeHandler addRecipeHandler, int id, int recipeId)
     {
         var request = new AddMealPlanRecipeRequest(id, recipeId);
 
@@ -101,7 +101,7 @@ public class MealPlansController : ApiControllerBase
     [HttpPost("{id}/remove-recipe/{recipeId}")]
     [ProducesResponseType(typeof(EntityResponse<GetMealPlanResponse>), 200)]
     [ProducesResponseType(typeof(IItemSet<IFailure>), 400)]
-    public async Task<IActionResult> RemoveRecipeAsync([FromServices] RemoveMealPlanRecipeHandler removeRecipeHandler, int id, int recipeId)
+    public async Task<IActionResult> RemoveRecipeAsync(RemoveMealPlanRecipeHandler removeRecipeHandler, int id, int recipeId)
     {
         var request = new RemoveMealPlanRecipeRequest(id, recipeId);
 
@@ -118,7 +118,7 @@ public class MealPlansController : ApiControllerBase
     [HttpDelete("{id}")]
     [ProducesResponseType(typeof(EntityMessage<int>), 200)]
     [ProducesResponseType(typeof(IItemSet<IFailure>), 400)]
-    public async Task<IActionResult> DeleteAsync([FromServices] DeleteMealPlanHandler deleteHandler, int id)
+    public async Task<IActionResult> DeleteAsync(DeleteMealPlanHandler deleteHandler, int id)
     {
         var request = new DeleteMealPlanRequest(id);
 

@@ -24,7 +24,7 @@ public class ImagesController : ApiControllerBase
     [HttpGet("{name}")]
     [ProducesResponseType(typeof(FileContentResult), 200)]
     [ProducesResponseType(typeof(IItemSet<IFailure>), 400)]
-    public async Task<IActionResult> GetAsync([FromServices] GetImageHandler getHandler, string name)
+    public async Task<IActionResult> GetAsync(GetImageHandler getHandler, string name)
     {
         var request = new GetImageRequest(name);
 
@@ -45,7 +45,7 @@ public class ImagesController : ApiControllerBase
     [HttpPost]
     [ProducesResponseType(typeof(EntityMessage<string>), 200)]
     [ProducesResponseType(typeof(IItemSet<IFailure>), 400)]
-    public async Task<IActionResult> UploadAsync([FromServices] SaveImageHandler saveHandler, int recipeId, IFormFile file)
+    public async Task<IActionResult> UploadAsync(SaveImageHandler saveHandler, int recipeId, IFormFile file)
     {
         await using var fileStream = file
             .EnsureNotNull()
@@ -66,7 +66,7 @@ public class ImagesController : ApiControllerBase
     [HttpDelete("{name}")]
     [ProducesResponseType(typeof(EntityMessage<string>), 200)]
     [ProducesResponseType(typeof(IItemSet<IFailure>), 400)]
-    public async Task<IActionResult> DeleteAsync([FromServices] DeleteImageHandler deleteHandler, string name)
+    public async Task<IActionResult> DeleteAsync(DeleteImageHandler deleteHandler, string name)
     {
         var request = new DeleteImageRequest(name);
 
@@ -83,7 +83,7 @@ public class ImagesController : ApiControllerBase
     [HttpPost("pin/{name}")]
     [ProducesResponseType(typeof(EntityMessage<string>), 200)]
     [ProducesResponseType(typeof(IItemSet<IFailure>), 400)]
-    public async Task<IActionResult> PinAsync([FromServices] PinImageHandler pinHandler, string name)
+    public async Task<IActionResult> PinAsync(PinImageHandler pinHandler, string name)
     {
         var request = new PinImageRequest(name);
 

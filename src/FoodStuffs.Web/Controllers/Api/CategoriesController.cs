@@ -29,7 +29,7 @@ public class CategoriesController : ApiControllerBase
     [HttpGet]
     [ProducesResponseType(typeof(IItemSet<ListCategoriesResponse>), 200)]
     [ProducesResponseType(typeof(IItemSet<IFailure>), 400)]
-    public async Task<IActionResult> ListAsync([FromServices] ListCategoriesHandler listHandler, string? name = null, bool? isUnused = null, string? sortBy = null, bool sortDescending = false, bool isPagingEnabled = true, int page = 1, int take = 30)
+    public async Task<IActionResult> ListAsync(ListCategoriesHandler listHandler, string? name = null, bool? isUnused = null, string? sortBy = null, bool sortDescending = false, bool isPagingEnabled = true, int page = 1, int take = 30)
     {
         var request = new ListCategoriesRequest(
             NameSearch: name,
@@ -57,7 +57,7 @@ public class CategoriesController : ApiControllerBase
     [HttpGet("{id}")]
     [ProducesResponseType(typeof(GetCategoryResponse), 200)]
     [ProducesResponseType(typeof(IItemSet<IFailure>), 400)]
-    public async Task<IActionResult> GetAsync([FromServices] GetCategoryHandler getHandler, int id)
+    public async Task<IActionResult> GetAsync(GetCategoryHandler getHandler, int id)
     {
         var request = new GetCategoryRequest(id);
 
@@ -74,7 +74,7 @@ public class CategoriesController : ApiControllerBase
     [HttpPost]
     [ProducesResponseType(typeof(EntityMessage<int>), 200)]
     [ProducesResponseType(typeof(IItemSet<IFailure>), 400)]
-    public async Task<IActionResult> SaveAsync([FromServices] SaveCategoryHandler saveHandler, [FromBody] SaveCategoryRequest request)
+    public async Task<IActionResult> SaveAsync(SaveCategoryHandler saveHandler, SaveCategoryRequest request)
     {
         return await saveHandler
             .Handle(request)
@@ -89,7 +89,7 @@ public class CategoriesController : ApiControllerBase
     [HttpDelete("{id}")]
     [ProducesResponseType(typeof(EntityMessage<int>), 200)]
     [ProducesResponseType(typeof(IItemSet<IFailure>), 400)]
-    public async Task<IActionResult> DeleteAsync([FromServices] DeleteCategoryHandler deleteHandler, int id)
+    public async Task<IActionResult> DeleteAsync(DeleteCategoryHandler deleteHandler, int id)
     {
         var request = new DeleteCategoryRequest(id);
 
@@ -106,7 +106,7 @@ public class CategoriesController : ApiControllerBase
     [HttpPost("add-to-all-recipes")]
     [ProducesResponseType(typeof(EntityMessage<int>), 200)]
     [ProducesResponseType(typeof(IItemSet<IFailure>), 400)]
-    public async Task<IActionResult> AddToAllRecipesAsync([FromServices] AddCategoryToAllRecipesHandler saveHandler, [FromBody] AddCategoryToAllRecipesRequest request)
+    public async Task<IActionResult> AddToAllRecipesAsync(AddCategoryToAllRecipesHandler saveHandler, AddCategoryToAllRecipesRequest request)
     {
         return await saveHandler
             .Handle(request)

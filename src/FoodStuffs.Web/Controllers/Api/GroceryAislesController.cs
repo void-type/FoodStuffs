@@ -29,7 +29,7 @@ public class GroceryAislesController : ApiControllerBase
     [HttpGet]
     [ProducesResponseType(typeof(IItemSet<ListGroceryAislesResponse>), 200)]
     [ProducesResponseType(typeof(IItemSet<IFailure>), 400)]
-    public async Task<IActionResult> ListAsync([FromServices] ListGroceryAislesHandler listHandler, string? name = null, bool? isUnused = null, string? sortBy = null, bool sortDescending = false, bool isPagingEnabled = true, int page = 1, int take = 30)
+    public async Task<IActionResult> ListAsync(ListGroceryAislesHandler listHandler, string? name = null, bool? isUnused = null, string? sortBy = null, bool sortDescending = false, bool isPagingEnabled = true, int page = 1, int take = 30)
     {
         var request = new ListGroceryAislesRequest(
             NameSearch: name,
@@ -57,7 +57,7 @@ public class GroceryAislesController : ApiControllerBase
     [HttpGet("{id}")]
     [ProducesResponseType(typeof(GetGroceryAisleResponse), 200)]
     [ProducesResponseType(typeof(IItemSet<IFailure>), 400)]
-    public async Task<IActionResult> GetAsync([FromServices] GetGroceryAisleHandler getHandler, int id)
+    public async Task<IActionResult> GetAsync(GetGroceryAisleHandler getHandler, int id)
     {
         var request = new GetGroceryAisleRequest(id);
 
@@ -74,7 +74,7 @@ public class GroceryAislesController : ApiControllerBase
     [HttpPost]
     [ProducesResponseType(typeof(EntityMessage<int>), 200)]
     [ProducesResponseType(typeof(IItemSet<IFailure>), 400)]
-    public async Task<IActionResult> SaveAsync([FromServices] SaveGroceryAisleHandler saveHandler, [FromBody] SaveGroceryAisleRequest request)
+    public async Task<IActionResult> SaveAsync(SaveGroceryAisleHandler saveHandler, SaveGroceryAisleRequest request)
     {
         return await saveHandler
             .Handle(request)
@@ -89,7 +89,7 @@ public class GroceryAislesController : ApiControllerBase
     [HttpDelete("{id}")]
     [ProducesResponseType(typeof(EntityMessage<int>), 200)]
     [ProducesResponseType(typeof(IItemSet<IFailure>), 400)]
-    public async Task<IActionResult> DeleteAsync([FromServices] DeleteGroceryAisleHandler deleteHandler, int id)
+    public async Task<IActionResult> DeleteAsync(DeleteGroceryAisleHandler deleteHandler, int id)
     {
         var request = new DeleteGroceryAisleRequest(id);
 

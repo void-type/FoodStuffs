@@ -37,21 +37,22 @@ public class GroceryItemsController : ApiControllerBase
     [HttpGet]
     [ProducesResponseType(typeof(SearchGroceryItemsResponse), 200)]
     [ProducesResponseType(typeof(IItemSet<IFailure>), 400)]
+    // [ApiController] infers an array as the body, so the array parameters keep [FromQuery].
     public async Task<IActionResult> SearchAsync(
-        [FromServices] SearchGroceryItemsHandler searchHandler,
-        [FromQuery] string? searchText = null,
+        SearchGroceryItemsHandler searchHandler,
+        string? searchText = null,
         [FromQuery] int[]? storageLocations = null,
-        [FromQuery] bool matchAllStorageLocations = false,
+        bool matchAllStorageLocations = false,
         [FromQuery] int[]? groceryAisles = null,
         [FromQuery] int[]? groceryStores = null,
-        [FromQuery] bool matchAllGroceryStores = false,
-        [FromQuery] bool? isOutOfStock = null,
-        [FromQuery] bool? isUnused = null,
-        [FromQuery] string? sortBy = null,
-        [FromQuery] string? randomSortSeed = null,
-        [FromQuery] bool isPagingEnabled = true,
-        [FromQuery] int page = 1,
-        [FromQuery] int take = 30)
+        bool matchAllGroceryStores = false,
+        bool? isOutOfStock = null,
+        bool? isUnused = null,
+        string? sortBy = null,
+        string? randomSortSeed = null,
+        bool isPagingEnabled = true,
+        int page = 1,
+        int take = 30)
     {
         var request = new SearchGroceryItemsRequest(
             SearchText: searchText,
@@ -84,10 +85,10 @@ public class GroceryItemsController : ApiControllerBase
     [ProducesResponseType(typeof(IItemSet<SuggestGroceryItemsResultItem>), 200)]
     [ProducesResponseType(typeof(IItemSet<IFailure>), 400)]
     public async Task<IActionResult> SuggestAsync(
-        [FromServices] SuggestGroceryItemsHandler suggestHandler,
-        [FromQuery] string? searchText = null,
-        [FromQuery] bool isPagingEnabled = true,
-        [FromQuery] int take = 8)
+        SuggestGroceryItemsHandler suggestHandler,
+        string? searchText = null,
+        bool isPagingEnabled = true,
+        int take = 8)
     {
         var request = new SuggestGroceryItemsRequest(
             SearchText: searchText,
@@ -108,7 +109,7 @@ public class GroceryItemsController : ApiControllerBase
     [HttpGet("{id}")]
     [ProducesResponseType(typeof(GetGroceryItemResponse), 200)]
     [ProducesResponseType(typeof(IItemSet<IFailure>), 400)]
-    public async Task<IActionResult> GetAsync([FromServices] GetGroceryItemHandler getHandler, int id)
+    public async Task<IActionResult> GetAsync(GetGroceryItemHandler getHandler, int id)
     {
         var request = new GetGroceryItemRequest(id);
 
@@ -125,7 +126,7 @@ public class GroceryItemsController : ApiControllerBase
     [HttpPost]
     [ProducesResponseType(typeof(EntityMessage<int>), 200)]
     [ProducesResponseType(typeof(IItemSet<IFailure>), 400)]
-    public async Task<IActionResult> SaveAsync([FromServices] SaveGroceryItemHandler saveHandler, [FromBody] SaveGroceryItemRequest request)
+    public async Task<IActionResult> SaveAsync(SaveGroceryItemHandler saveHandler, SaveGroceryItemRequest request)
     {
         return await saveHandler
             .Handle(request)
@@ -140,7 +141,7 @@ public class GroceryItemsController : ApiControllerBase
     [HttpPost("inventory")]
     [ProducesResponseType(typeof(EntityMessage<int>), 200)]
     [ProducesResponseType(typeof(IItemSet<IFailure>), 400)]
-    public async Task<IActionResult> SaveInventoryAsync([FromServices] SaveGroceryItemInventoryHandler saveHandler, [FromBody] SaveGroceryItemInventoryRequest request)
+    public async Task<IActionResult> SaveInventoryAsync(SaveGroceryItemInventoryHandler saveHandler, SaveGroceryItemInventoryRequest request)
     {
         return await saveHandler
             .Handle(request)
@@ -155,7 +156,7 @@ public class GroceryItemsController : ApiControllerBase
     [HttpDelete("{id}")]
     [ProducesResponseType(typeof(EntityMessage<int>), 200)]
     [ProducesResponseType(typeof(IItemSet<IFailure>), 400)]
-    public async Task<IActionResult> DeleteAsync([FromServices] DeleteGroceryItemHandler deleteHandler, int id)
+    public async Task<IActionResult> DeleteAsync(DeleteGroceryItemHandler deleteHandler, int id)
     {
         var request = new DeleteGroceryItemRequest(id);
 
@@ -169,7 +170,7 @@ public class GroceryItemsController : ApiControllerBase
     /// </summary>
     [HttpPost("rebuild-index")]
     [ProducesResponseType(typeof(UserMessage), 200)]
-    public async Task<IActionResult> RebuildAsync([FromServices] ISearchIndexService searchIndex, CancellationToken cancellationToken)
+    public async Task<IActionResult> RebuildAsync(ISearchIndexService searchIndex, CancellationToken cancellationToken)
     {
         await searchIndex.RebuildAsync(SearchIndex.GroceryItems, cancellationToken);
 
