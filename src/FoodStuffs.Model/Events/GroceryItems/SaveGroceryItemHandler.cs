@@ -50,22 +50,6 @@ public class SaveGroceryItemHandler(FoodStuffsContext data, SaveGroceryItemReque
         await ManageStorageLocationsAsync(request, groceryItemToEdit, cancellationToken);
         await ManageGroceryStoresAsync(request, groceryItemToEdit, cancellationToken);
 
-        if (request.GroceryAisleId is { } groceryAisleId)
-        {
-            var groceryAisle = await FindGroceryAisleAsync(groceryAisleId, cancellationToken);
-
-            if (groceryAisle is null)
-            {
-                return Fail(new GroceryAisleNotFoundFailure());
-            }
-
-            groceryItemToEdit.GroceryAisle = groceryAisle;
-        }
-        else
-        {
-            groceryItemToEdit.GroceryAisle = null;
-        }
-
         if (maybeGroceryItem.HasValue)
         {
             data.GroceryItems.Update(groceryItemToEdit);
@@ -96,13 +80,6 @@ public class SaveGroceryItemHandler(FoodStuffsContext data, SaveGroceryItemReque
             .FirstOrDefaultAsync(cancellationToken);
 
         return conflictingGroceryItem is not null && conflictingGroceryItem.Id != requestId;
-    }
-
-    private async Task<GroceryAisle?> FindGroceryAisleAsync(int groceryAisleId, CancellationToken cancellationToken)
-    {
-        return await data.GroceryAisles
-            .TagWith(GetTag())
-            .FirstOrDefaultAsync(gd => gd.Id == groceryAisleId, cancellationToken);
     }
 
     private async Task UpdateSearchIndexAsync(int groceryItemId, HashSet<int> relatedRecipeIds, CancellationToken cancellationToken)

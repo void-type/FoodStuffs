@@ -18,53 +18,20 @@ const props = defineProps({
   collapsable: { type: Boolean, required: false, default: false },
   collapsed: { type: Boolean, required: false, default: false },
   getGroceryItemDetails: { type: Function, required: true },
-  getGroceryAisleDetails: { type: Function, required: true },
   getRecipesForGroceryItem: { type: Function, required: true },
 });
 
-interface GroupItem extends GetMealPlanResponseExcludedGroceryItem {
-  details: GetMealPlanResponseRecipeGroceryItem;
-}
-
-const groceryItemsGrouped = computed(() => {
+const sortedItems = computed(() => {
   const items = props.groceryItems.map((x) => {
     return {
       ...x,
-      details: props.getGroceryItemDetails(x.id) || {},
+      details: (props.getGroceryItemDetails(x.id) || {}) as GetMealPlanResponseRecipeGroceryItem,
     };
   });
 
-  items.sort((a, b) => (a?.details.name || '').localeCompare(b?.details.name || ''));
+  items.sort((a, b) => (a.details.name || '').localeCompare(b.details.name || ''));
 
-  const groupedById = new Map<number, Array<GroupItem>>();
-
-  items.forEach((item) => {
-    if (!groupedById.has(item.details.groceryAisleId)) {
-      groupedById.set(item.details.groceryAisleId, []);
-    }
-
-    groupedById.get(item.details.groceryAisleId)?.push(item);
-  });
-
-  const grouped = Array.from(groupedById).map(x => ({
-    groceryAisleId: x[0],
-    groceryAisle: props.getGroceryAisleDetails(x[0]) || {
-      name: 'No aisle',
-      order: Number.MAX_VALUE,
-      id: 0,
-    },
-    items: x[1],
-  }));
-
-  grouped.sort((a, b) => {
-    if (a.groceryAisle === null || b.groceryAisle === null) {
-      return 0;
-    }
-
-    return a.groceryAisle.order - b.groceryAisle.order;
-  });
-
-  return grouped;
+  return items;
 });
 
 const defaultCopyTooltip = 'Copy list';
@@ -87,15 +54,7 @@ const itemCount = computed(() => {
 });
 
 function copyList() {
-  const lines: string[] = [];
-
-  groceryItemsGrouped.value.forEach((group) => {
-    lines.push(`# ${group.groceryAisle.name}`);
-
-    group.items.forEach((item) => {
-      lines.push(`${item.quantity}x ${item.details.name}`);
-    });
-  });
+  const lines = sortedItems.value.map(item => `${item.quantity}x ${item.details.name}`);
 
   // This doesn't paste as multiple items from firefox (chrome works)
   const text = lines.join('\n');
@@ -135,58 +94,51 @@ const collapseId = computed(() => `collapse-${Math.random().toString(36).substr(
           </button>
         </div>
       </div>
-      <div v-for="group in groceryItemsGrouped" :key="group.groceryAisleId">
-        <div class="card-header">
-          {{ group.groceryAisle.name }}
-        </div>
-        <ul class="list-group list-group-flush">
-          <li v-for="item in group.items" :key="item.id" class="list-group-item p-3">
-            <div class="grid gap-sm">
-              <div
-                class="g-col-12 g-col-sm-6 g-col-md-12 g-col-xl-6 d-flex justify-content-between align-items-center"
-              >
-                <span>{{ item.quantity }}x {{ item.details.name }}</span>
-                <div class="d-flex gap-1">
-                  <div class="dropdown">
-                    <button
-                      type="button"
-                      class="btn btn-sm btn-outline-secondary"
-                      data-bs-toggle="dropdown"
-                      aria-expanded="false"
-                      aria-label="Recipe info"
-                      @click.stop.prevent
-                    >
-                      <FontAwesomeIcon icon="fa-circle-info" />
-                    </button>
-                    <ul class="dropdown-menu dropdown-menu-end recipe-info-menu">
-                      <li
-                        v-for="recipe in getRecipesForGroceryItem(item.id)"
-                        :key="recipe.name"
-                        class="dropdown-item recipe-info-item"
-                      >
-                        {{ recipe.quantity }}x {{ recipe.name }}
-                      </li>
-                    </ul>
-                  </div>
-                  <button type="button" class="btn btn-sm btn-primary" @click="onItemClick(item.id)">
-                    {{ buttonLabel }}
-                  </button>
-                </div>
-              </div>
-              <GroceryItemInventoryQuantity
-                :id="`inventory-${item.id}`"
-                v-model="item.details.inventoryQuantity"
-                class="g-col-12 g-col-sm-6 g-col-md-12 g-col-xl-6"
-                :inline="true"
-                :item-id="item.id"
-                @click.stop.prevent
-              />
-            </div>
-          </li>
-        </ul>
-      </div>
       <ul class="list-group list-group-flush">
-        <li v-if="groceryItemsGrouped.length < 1" class="list-group-item p-4 text-center">
+        <li v-for="item in sortedItems" :key="item.id" class="list-group-item p-3">
+          <div class="grid gap-sm">
+            <div
+              class="g-col-12 g-col-sm-6 g-col-md-12 g-col-xl-6 d-flex justify-content-between align-items-center"
+            >
+              <span>{{ item.quantity }}x {{ item.details.name }}</span>
+              <div class="d-flex gap-1">
+                <div class="dropdown">
+                  <button
+                    type="button"
+                    class="btn btn-sm btn-outline-secondary"
+                    data-bs-toggle="dropdown"
+                    aria-expanded="false"
+                    aria-label="Recipe info"
+                    @click.stop.prevent
+                  >
+                    <FontAwesomeIcon icon="fa-circle-info" />
+                  </button>
+                  <ul class="dropdown-menu dropdown-menu-end recipe-info-menu">
+                    <li
+                      v-for="recipe in getRecipesForGroceryItem(item.id)"
+                      :key="recipe.name"
+                      class="dropdown-item recipe-info-item"
+                    >
+                      {{ recipe.quantity }}x {{ recipe.name }}
+                    </li>
+                  </ul>
+                </div>
+                <button type="button" class="btn btn-sm btn-primary" @click="onItemClick(item.id)">
+                  {{ buttonLabel }}
+                </button>
+              </div>
+            </div>
+            <GroceryItemInventoryQuantity
+              :id="`inventory-${item.id}`"
+              v-model="item.details.inventoryQuantity"
+              class="g-col-12 g-col-sm-6 g-col-md-12 g-col-xl-6"
+              :inline="true"
+              :item-id="item.id"
+              @click.stop.prevent
+            />
+          </div>
+        </li>
+        <li v-if="sortedItems.length < 1" class="list-group-item p-4 text-center">
           No grocery items.
         </li>
       </ul>
@@ -239,62 +191,55 @@ const collapseId = computed(() => `collapse-${Math.random().toString(36).substr(
                 </button>
               </div>
             </div>
-            <div v-for="group in groceryItemsGrouped" :key="group.groceryAisleId">
-              <div class="card-header">
-                {{ group.groceryAisle.name }}
-              </div>
-              <ul class="list-group list-group-flush">
-                <li v-for="item in group.items" :key="item.id" class="list-group-item p-3">
-                  <div class="grid gap-sm">
-                    <div
-                      class="g-col-12 g-col-sm-6 g-col-md-12 g-col-xl-6 d-flex justify-content-between align-items-center"
-                    >
-                      <span>{{ item.quantity }}x {{ item.details.name }}</span>
-                      <div class="d-flex gap-1">
-                        <div class="dropdown">
-                          <button
-                            type="button"
-                            class="btn btn-sm btn-outline-secondary"
-                            data-bs-toggle="dropdown"
-                            aria-expanded="false"
-                            aria-label="Recipe info"
-                            @click.stop.prevent
-                          >
-                            <FontAwesomeIcon icon="fa-circle-info" />
-                          </button>
-                          <ul class="dropdown-menu dropdown-menu-end recipe-info-menu">
-                            <li
-                              v-for="recipe in getRecipesForGroceryItem(item.id)"
-                              :key="recipe.name"
-                              class="dropdown-item recipe-info-item"
-                            >
-                              {{ recipe.quantity }}x {{ recipe.name }}
-                            </li>
-                          </ul>
-                        </div>
+            <ul class="list-group list-group-flush">
+              <li v-for="item in sortedItems" :key="item.id" class="list-group-item p-3">
+                <div class="grid gap-sm">
+                  <div
+                    class="g-col-12 g-col-sm-6 g-col-md-12 g-col-xl-6 d-flex justify-content-between align-items-center"
+                  >
+                    <span>{{ item.quantity }}x {{ item.details.name }}</span>
+                    <div class="d-flex gap-1">
+                      <div class="dropdown">
                         <button
                           type="button"
-                          class="btn btn-sm btn-primary"
-                          @click="onItemClick(item.id)"
+                          class="btn btn-sm btn-outline-secondary"
+                          data-bs-toggle="dropdown"
+                          aria-expanded="false"
+                          aria-label="Recipe info"
+                          @click.stop.prevent
                         >
-                          {{ buttonLabel }}
+                          <FontAwesomeIcon icon="fa-circle-info" />
                         </button>
+                        <ul class="dropdown-menu dropdown-menu-end recipe-info-menu">
+                          <li
+                            v-for="recipe in getRecipesForGroceryItem(item.id)"
+                            :key="recipe.name"
+                            class="dropdown-item recipe-info-item"
+                          >
+                            {{ recipe.quantity }}x {{ recipe.name }}
+                          </li>
+                        </ul>
                       </div>
+                      <button
+                        type="button"
+                        class="btn btn-sm btn-primary"
+                        @click="onItemClick(item.id)"
+                      >
+                        {{ buttonLabel }}
+                      </button>
                     </div>
-                    <GroceryItemInventoryQuantity
-                      :id="`inventory-${item.id}`"
-                      v-model="item.details.inventoryQuantity"
-                      class="g-col-12 g-col-sm-6 g-col-md-12 g-col-xl-6"
-                      :inline="true"
-                      :item-id="item.id"
-                      @click.stop.prevent
-                    />
                   </div>
-                </li>
-              </ul>
-            </div>
-            <ul class="list-group list-group-flush">
-              <li v-if="groceryItemsGrouped.length < 1" class="list-group-item p-4 text-center">
+                  <GroceryItemInventoryQuantity
+                    :id="`inventory-${item.id}`"
+                    v-model="item.details.inventoryQuantity"
+                    class="g-col-12 g-col-sm-6 g-col-md-12 g-col-xl-6"
+                    :inline="true"
+                    :item-id="item.id"
+                    @click.stop.prevent
+                  />
+                </div>
+              </li>
+              <li v-if="sortedItems.length < 1" class="list-group-item p-4 text-center">
                 No grocery items.
               </li>
             </ul>

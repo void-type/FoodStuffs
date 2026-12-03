@@ -34,7 +34,6 @@ async (page) => {
   const recipe = await firstOf('/api/recipes?take=1&isForMealPlanning=', j => j.results.items[0]);
   const entities = [
     { key: 'category', seg: 'categories', existing: await firstOf('/api/categories?take=1', j => j.items[0].id) },
-    { key: 'aisle', seg: 'grocery-aisles', existing: await firstOf('/api/grocery-aisles?take=1', j => j.items[0].id) },
     { key: 'store', seg: 'grocery-stores', existing: await firstOf('/api/grocery-stores?take=1', j => j.items[0].id) },
     { key: 'location', seg: 'storage-locations', existing: await firstOf('/api/storage-locations?take=1', j => j.items[0].id) },
     { key: 'item', seg: 'grocery-items', existing: await firstOf('/api/grocery-items?take=1', j => j.results.items[0].id) },

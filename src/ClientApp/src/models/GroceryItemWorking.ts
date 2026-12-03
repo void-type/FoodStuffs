@@ -7,8 +7,6 @@ export default class GroceryItemWorking implements SaveGroceryItemRequest {
 
   public inventoryQuantity: number = 0;
 
-  public groceryAisleId: number | undefined | null = null;
-
   public storageLocations: string[] = [];
 
   public groceryStores: string[] = [];

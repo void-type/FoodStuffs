@@ -17,8 +17,6 @@ public static class GroceryItemSearchConstants
     public const string FieldIsUnused = "IsUnused";
     public const string FieldStorageLocationIds = nameof(GroceryItem.StorageLocations);
     public const string FieldStorageLocationsJson = nameof(GroceryItem.StorageLocations) + "Json";
-    public const string FieldGroceryAisleId = nameof(GroceryItem.GroceryAisle);
-    public const string FieldGroceryAisleJson = nameof(GroceryItem.GroceryAisle) + "Json";
     public const string FieldGroceryStoreIds = nameof(GroceryItem.GroceryStores);
     public const string FieldGroceryStoresJson = nameof(GroceryItem.GroceryStores) + "Json";
 }

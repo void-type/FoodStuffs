@@ -62,7 +62,6 @@ public static class GroceryItemSearchHelper
 
         AddStorageLocations(doc, groceryItem);
         AddGroceryStores(doc, groceryItem);
-        AddGroceryAisle(doc, groceryItem);
 
         return doc;
     }
@@ -107,22 +106,6 @@ public static class GroceryItemSearchHelper
         }
     }
 
-    private static void AddGroceryAisle(Document doc, GroceryItem groceryItem)
-    {
-        if (groceryItem.GroceryAisle is not null)
-        {
-            // GroceryAisle: retrievable
-            doc.AddStoredField(C.FieldGroceryAisleJson, JsonSerializer.Serialize(new SearchGroceryItemsResultItemGroceryAisle(
-                Id: groceryItem.GroceryAisle.Id,
-                Name: groceryItem.GroceryAisle.Name,
-                Order: groceryItem.GroceryAisle.Order
-            )));
-
-            // GroceryAisleId: facetable
-            doc.AddFacetField(C.FieldGroceryAisleId, groceryItem.GroceryAisle.Id.ToString(CultureInfo.InvariantCulture));
-        }
-    }
-
     public static SearchGroceryItemsResultItem ToSearchResultItem(this Document doc)
     {
         return new SearchGroceryItemsResultItem
@@ -138,9 +121,7 @@ public static class GroceryItemSearchHelper
             StorageLocations: doc.GetFieldValue(C.FieldStorageLocationsJson)
                 .Map(x => JsonSerializer.Deserialize<List<SearchGroceryItemsResultItemStorageLocation>>(x) ?? []),
             GroceryStores: doc.GetFieldValue(C.FieldGroceryStoresJson)
-                .Map(x => JsonSerializer.Deserialize<List<SearchGroceryItemsResultItemGroceryStore>>(x) ?? []),
-            GroceryAisle: doc.GetFieldValue(C.FieldGroceryAisleJson)
-                .Map(x => x is null ? null : JsonSerializer.Deserialize<SearchGroceryItemsResultItemGroceryAisle>(x))
+                .Map(x => JsonSerializer.Deserialize<List<SearchGroceryItemsResultItemGroceryStore>>(x) ?? [])
         );
     }
 
@@ -162,7 +143,6 @@ public static class GroceryItemSearchHelper
 
         facetConfig.SetMultiValued(C.FieldStorageLocationIds, true);
         facetConfig.SetMultiValued(C.FieldGroceryStoreIds, true);
-        facetConfig.SetMultiValued(C.FieldGroceryAisleId, false);
 
         return facetConfig;
     }

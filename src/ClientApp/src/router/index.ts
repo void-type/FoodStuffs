@@ -159,33 +159,6 @@ const router = createRouter({
           ],
         },
         {
-          path: 'grocery-aisles',
-          meta: { title: 'Grocery Aisles' },
-          children: [
-            {
-              path: '',
-              name: 'groceryAisleList',
-              component: () => import('@/pages/GroceryAisleListPage.vue'),
-              props: route => ({ query: route.query }),
-            },
-            {
-              path: ':id',
-              name: 'groceryAisleEdit',
-              meta: { title: 'Edit Grocery Aisle' },
-              component: () => import('@/pages/GroceryAisleEditPage.vue'),
-              props: route => ({
-                id: RouterHelper.paramToInt(route.params.id),
-              }),
-            },
-            {
-              path: 'new',
-              name: 'groceryAisleNew',
-              meta: { title: 'New Grocery Aisle' },
-              component: () => import('@/pages/GroceryAisleEditPage.vue'),
-            },
-          ],
-        },
-        {
           path: 'grocery-stores',
           meta: { title: 'Grocery Stores' },
           children: [

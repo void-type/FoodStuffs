@@ -8,8 +8,6 @@ export default class GroceryItemsSearchRequest implements GroceryItemsSearchPara
 
   public matchAllStorageLocations = false;
 
-  public groceryAisles = [] as number[];
-
   public groceryStores = [] as number[];
 
   public matchAllGroceryStores = false;

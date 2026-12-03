@@ -19,7 +19,6 @@ async (page) => {
     ['grocery items', '/grocery-items'],
     ['grocery items, filtered', '/grocery-items?isOutOfStock=true&isUnused=false'],
     ['categories', '/categories'],
-    ['grocery aisles', '/grocery-aisles'],
     ['grocery stores', '/grocery-stores'],
     ['storage locations', '/storage-locations'],
     ['meal plans', '/meal-plans'],

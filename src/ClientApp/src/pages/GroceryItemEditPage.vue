@@ -7,7 +7,6 @@ import AppBreadcrumbs from '@/components/AppBreadcrumbs.vue';
 import AppInputNumberWithButtons from '@/components/AppInputNumberWithButtons.vue';
 import AppPageHeading from '@/components/AppPageHeading.vue';
 import EntityAuditInfo from '@/components/EntityAuditInfo.vue';
-import GroceryItemGroceryAisleSelect from '@/components/GroceryItemGroceryAisleSelect.vue';
 import TagEditor from '@/components/TagEditor.vue';
 import useSaveShortcut from '@/composables/useSaveShortcut';
 import useUnsavedChangesGuard from '@/composables/useUnsavedChangesGuard';
@@ -163,7 +162,6 @@ function reset() {
   const newWorking: GroceryItemWorking = {
     ...newWorkingClass,
     ...sourceCopy,
-    groceryAisleId: data.source.groceryAisle?.id || null,
   };
 
   data.workingInitial = JSON.stringify(newWorking);
@@ -305,10 +303,6 @@ onMounted(() => {
           class="g-col-12 g-col-md-6"
           :min="0"
         />
-        <div class="g-col-12 g-col-md-6">
-          <label for="groceryAisleId" class="form-label">Grocery aisle</label>
-          <GroceryItemGroceryAisleSelect v-model="data.working.groceryAisleId" />
-        </div>
         <TagEditor
           class="g-col-12 g-col-md-6" :class="{
             danger: messageStore.isFieldInError('storageLocations'),

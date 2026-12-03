@@ -237,14 +237,6 @@ public class GroceryItemQueryService(SearchSettings settings, TimeProvider timeP
             request.GroceryStoreIds?.Select(x => x.ToString(CultureInfo.InvariantCulture)).ToArray() ?? [],
             request.MatchAllGroceryStores);
 
-        LuceneSearchHelper.DrillDownByValues(
-            drillDownQuery,
-            baseQuery,
-            facetsConfig,
-            C.FieldGroceryAisleId,
-            request.GroceryAisleIds?.Select(x => x.ToString(CultureInfo.InvariantCulture)).ToArray() ?? [],
-            false);
-
         return drillDownQuery;
     }
 

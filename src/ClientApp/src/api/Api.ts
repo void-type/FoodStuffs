@@ -17,15 +17,11 @@ import type {AddCategoryToAllRecipesRequest,
   EntityResponseOfGetMealPlanResponse,
   EntityResponseOfGetRecipeResponse,
   GetCategoryResponse,
-  GetGroceryAisleResponse,
   GetGroceryItemResponse,
   GetGroceryStoreResponse,
   GetMealPlanResponse,
   GetRecipeResponse,
   GetStorageLocationResponse,
-  GroceryAislesDeleteParams,
-  GroceryAislesGetParams,
-  GroceryAislesListParams,
   GroceryItemsDeleteParams,
   GroceryItemsGetParams,
   GroceryItemsSearchParams,
@@ -36,7 +32,6 @@ import type {AddCategoryToAllRecipesRequest,
   HomeAssistantSetReminderThawMeatParams,
   IItemSetOfIFailure,
   IItemSetOfListCategoriesResponse,
-  IItemSetOfListGroceryAislesResponse,
   IItemSetOfListGroceryStoresResponse,
   IItemSetOfListMealPlansResponse,
   IItemSetOfListStorageLocationsResponse,
@@ -61,7 +56,6 @@ import type {AddCategoryToAllRecipesRequest,
   RecipesSearchParams,
   RecipesSuggestParams,
   SaveCategoryRequest,
-  SaveGroceryAisleRequest,
   SaveGroceryItemInventoryRequest,
   SaveGroceryItemRequest,
   SaveGroceryStoreRequest,
@@ -240,96 +234,6 @@ export class Api<
       method: "POST",
       body: data,
       type: ContentType.Json,
-      format: "json",
-      ...params,
-    });
-  /**
-   * No description
-   *
-   * @tags GroceryAisles
-   * @name GroceryAislesList
-   * @summary List grocery aisles. All parameters are optional and some have defaults.
-   * @request GET:/api/grocery-aisles
-   * @response `200` `IItemSetOfListGroceryAislesResponse`
-   * @response `400` `IItemSetOfIFailure`
-   * @response `500` `ProblemDetails`
-   */
-  groceryAislesList = (
-    query: GroceryAislesListParams = {},
-    params: RequestParams = {},
-  ) =>
-    this.request<
-      IItemSetOfListGroceryAislesResponse,
-      IItemSetOfIFailure | ProblemDetails
-    >({
-      path: `/api/grocery-aisles`,
-      method: "GET",
-      query: query,
-      format: "json",
-      ...params,
-    });
-  /**
-   * No description
-   *
-   * @tags GroceryAisles
-   * @name GroceryAislesSave
-   * @summary Save a grocery aisle. Will update if found, otherwise a new item will be created.
-   * @request POST:/api/grocery-aisles
-   * @response `200` `EntityMessageOfInteger`
-   * @response `400` `IItemSetOfIFailure`
-   * @response `500` `ProblemDetails`
-   */
-  groceryAislesSave = (
-    data: SaveGroceryAisleRequest,
-    params: RequestParams = {},
-  ) =>
-    this.request<EntityMessageOfInteger, IItemSetOfIFailure | ProblemDetails>({
-      path: `/api/grocery-aisles`,
-      method: "POST",
-      body: data,
-      type: ContentType.Json,
-      format: "json",
-      ...params,
-    });
-  /**
-   * No description
-   *
-   * @tags GroceryAisles
-   * @name GroceryAislesGet
-   * @summary Get a grocery aisle.
-   * @request GET:/api/grocery-aisles/{id}
-   * @response `200` `GetGroceryAisleResponse`
-   * @response `400` `IItemSetOfIFailure`
-   * @response `500` `ProblemDetails`
-   */
-  groceryAislesGet = (
-    { id }: GroceryAislesGetParams,
-    params: RequestParams = {},
-  ) =>
-    this.request<GetGroceryAisleResponse, IItemSetOfIFailure | ProblemDetails>({
-      path: `/api/grocery-aisles/${id}`,
-      method: "GET",
-      format: "json",
-      ...params,
-    });
-  /**
-   * No description
-   *
-   * @tags GroceryAisles
-   * @name GroceryAislesDelete
-   * @summary Delete a grocery aisle.
-   * @request DELETE:/api/grocery-aisles/{id}
-   * @response `200` `EntityMessageOfInteger`
-   * @response `400` `IItemSetOfIFailure`
-   * @response `500` `ProblemDetails`
-   */
-  groceryAislesDelete = (
-    { id }: GroceryAislesDeleteParams,
-    params: RequestParams = {},
-  ) =>
-    this.request<EntityMessageOfInteger, IItemSetOfIFailure | ProblemDetails>({
-      path: `/api/grocery-aisles/${id}`,
-      method: "DELETE",
       format: "json",
       ...params,
     });

@@ -88,12 +88,6 @@ export default class RouterHelper {
     });
   }
 
-  static searchGroceryItemsByGroceryAisle(groceryAisle: RouteGroceryItemFilter) {
-    return RouterHelper.searchGroceryItems({
-      groceryAisles: [groceryAisle.id || 0],
-    });
-  }
-
   private static searchGroceryItems(filter: Partial<GroceryItemsSearchParams>) {
     const query = GroceryItemStoreHelper.listRequestToQueryParams({
       ...new GroceryItemsSearchRequest(),

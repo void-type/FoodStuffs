@@ -18,10 +18,6 @@ public class GroceryItem : IAuditable
 
     public DateTimeOffset ModifiedOn { get; set; }
 
-    public int? GroceryAisleId { get; set; }
-
-    public virtual GroceryAisle? GroceryAisle { get; set; }
-
     public virtual List<StorageLocation> StorageLocations { get; } = [];
 
     public virtual List<GroceryStore> GroceryStores { get; } = [];

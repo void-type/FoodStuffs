@@ -5,5 +5,4 @@ public record GetMealPlanResponseRecipeGroceryItem(
     string Name,
     int InventoryQuantity,
     decimal Quantity,
-    int Order,
-    int? GroceryAisleId);
+    int Order);

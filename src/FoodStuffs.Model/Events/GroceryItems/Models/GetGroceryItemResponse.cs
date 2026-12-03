@@ -9,6 +9,5 @@ public record GetGroceryItemResponse(
     string ModifiedBy,
     DateTimeOffset ModifiedOn,
     List<GetGroceryItemResponseRecipe> Recipes,
-    GetGroceryItemResponseGroceryAisle? GroceryAisle,
     List<string> StorageLocations,
     List<string> GroceryStores);

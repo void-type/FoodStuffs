@@ -17,7 +17,7 @@ namespace FoodStuffs.Model.Migrations
         {
 #pragma warning disable 612, 618
             modelBuilder
-                .HasAnnotation("ProductVersion", "10.0.14")
+                .HasAnnotation("ProductVersion", "10.0.15")
                 .HasAnnotation("Relational:MaxIdentifierLength", 128);
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
@@ -63,43 +63,6 @@ namespace FoodStuffs.Model.Migrations
                     b.ToTable("Category", (string)null);
                 });
 
-            modelBuilder.Entity("FoodStuffs.Model.Data.Models.GroceryAisle", b =>
-                {
-                    b.Property<int>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("int");
-
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
-
-                    b.Property<string>("CreatedBy")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<DateTimeOffset>("CreatedOn")
-                        .HasColumnType("datetimeoffset");
-
-                    b.Property<string>("ModifiedBy")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<DateTimeOffset>("ModifiedOn")
-                        .HasColumnType("datetimeoffset");
-
-                    b.Property<string>("Name")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(450)");
-
-                    b.Property<int>("Order")
-                        .HasColumnType("int");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex("Name")
-                        .IsUnique();
-
-                    b.ToTable("GroceryAisle", (string)null);
-                });
-
             modelBuilder.Entity("FoodStuffs.Model.Data.Models.GroceryItem", b =>
                 {
                     b.Property<int>("Id")
@@ -114,9 +77,6 @@ namespace FoodStuffs.Model.Migrations
 
                     b.Property<DateTimeOffset>("CreatedOn")
                         .HasColumnType("datetimeoffset");
-
-                    b.Property<int?>("GroceryAisleId")
-                        .HasColumnType("int");
 
                     b.Property<int>("InventoryQuantity")
                         .HasColumnType("int");
@@ -133,8 +93,6 @@ namespace FoodStuffs.Model.Migrations
                         .HasColumnType("nvarchar(450)");
 
                     b.HasKey("Id");
-
-                    b.HasIndex("GroceryAisleId");
 
                     b.HasIndex("Name")
                         .IsUnique();
@@ -453,15 +411,6 @@ namespace FoodStuffs.Model.Migrations
                     b.ToTable("RecipeCategoryRelation");
                 });
 
-            modelBuilder.Entity("FoodStuffs.Model.Data.Models.GroceryItem", b =>
-                {
-                    b.HasOne("FoodStuffs.Model.Data.Models.GroceryAisle", "GroceryAisle")
-                        .WithMany("GroceryItems")
-                        .HasForeignKey("GroceryAisleId");
-
-                    b.Navigation("GroceryAisle");
-                });
-
             modelBuilder.Entity("FoodStuffs.Model.Data.Models.Image", b =>
                 {
                     b.HasOne("FoodStuffs.Model.Data.Models.Recipe", "Recipe")
@@ -596,11 +545,6 @@ namespace FoodStuffs.Model.Migrations
                         .HasForeignKey("RecipeId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
-                });
-
-            modelBuilder.Entity("FoodStuffs.Model.Data.Models.GroceryAisle", b =>
-                {
-                    b.Navigation("GroceryItems");
                 });
 
             modelBuilder.Entity("FoodStuffs.Model.Data.Models.MealPlan", b =>
