@@ -24,7 +24,6 @@ public class GroceryItemsController : ApiControllerBase
     /// <param name="searchText">Search text (case-insensitive)</param>
     /// <param name="storageLocations">Storage location IDs to filter on</param>
     /// <param name="matchAllStorageLocations">When true, grocery items returned will match all selected storage locations</param>
-    /// <param name="groceryAisles">Grocery aisle IDs to filter on</param>
     /// <param name="groceryStores">Grocery store IDs to filter on</param>
     /// <param name="matchAllGroceryStores">When true, grocery items returned will match all selected grocery stores</param>
     /// <param name="isOutOfStock">If the grocery items are out of stock</param>
@@ -44,7 +43,6 @@ public class GroceryItemsController : ApiControllerBase
         string? searchText = null,
         [FromQuery] int[]? storageLocations = null,
         bool matchAllStorageLocations = false,
-        [FromQuery] int[]? groceryAisles = null,
         [FromQuery] int[]? groceryStores = null,
         bool matchAllGroceryStores = false,
         bool? isOutOfStock = null,
@@ -60,7 +58,6 @@ public class GroceryItemsController : ApiControllerBase
             SearchText: searchText,
             StorageLocationIds: storageLocations,
             MatchAllStorageLocations: matchAllStorageLocations,
-            GroceryAisleIds: groceryAisles,
             GroceryStoreIds: groceryStores,
             MatchAllGroceryStores: matchAllGroceryStores,
             IsOutOfStock: isOutOfStock,

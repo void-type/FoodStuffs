@@ -184,73 +184,6 @@ export interface AddCategoryToAllRecipesRequest {
   id?: number;
 }
 
-/** A set of items. Can optionally by a page of a full set. */
-export interface IItemSetOfListGroceryAislesResponse {
-  /**
-   * The count of items in this set.
-   * @format int32
-   */
-  count?: number;
-  /** The items in this set. */
-  items?: ListGroceryAislesResponse[];
-  /** When true, this is a page of a full set. */
-  isPagingEnabled?: boolean;
-  /**
-   * If paging is enabled, this represents the page number in the total set.
-   * @format int32
-   */
-  page?: number;
-  /**
-   * If paging is enabled, the requested number of results per page.
-   * @format int32
-   */
-  take?: number;
-  /**
-   * The count of all the items in the total set. If paging is enabled, the total number of results in all pages.
-   * @format int32
-   */
-  totalCount?: number;
-}
-
-export interface ListGroceryAislesResponse {
-  /** @format int32 */
-  id?: number;
-  name?: string;
-  /** @format int32 */
-  order?: number;
-  /** @format int32 */
-  groceryItemCount?: number;
-}
-
-export interface GetGroceryAisleResponse {
-  /** @format int32 */
-  id?: number;
-  name?: string;
-  /** @format int32 */
-  order?: number;
-  createdBy?: string;
-  /** @format date-time */
-  createdOn?: string;
-  modifiedBy?: string;
-  /** @format date-time */
-  modifiedOn?: string;
-  groceryItems?: GetGroceryAisleResponseGroceryItem[];
-}
-
-export interface GetGroceryAisleResponseGroceryItem {
-  /** @format int32 */
-  id?: number;
-  name?: string;
-}
-
-export interface SaveGroceryAisleRequest {
-  /** @format int32 */
-  id?: number;
-  name?: string;
-  /** @format int32 */
-  order?: number | null;
-}
-
 export interface SearchGroceryItemsResponse {
   /** A set of items. Can optionally by a page of a full set. */
   results?: IItemSetOfSearchGroceryItemsResultItem;
@@ -301,7 +234,6 @@ export interface SearchGroceryItemsResultItem {
   modifiedOn?: string;
   storageLocations?: SearchGroceryItemsResultItemStorageLocation[];
   groceryStores?: SearchGroceryItemsResultItemGroceryStore[];
-  groceryAisle?: SearchGroceryItemsResultItemGroceryAisle | null;
 }
 
 export interface SearchGroceryItemsResultItemStorageLocation {
@@ -314,14 +246,6 @@ export interface SearchGroceryItemsResultItemGroceryStore {
   /** @format int32 */
   id?: number;
   name?: string;
-}
-
-export interface SearchGroceryItemsResultItemGroceryAisle {
-  /** @format int32 */
-  id?: number;
-  name?: string;
-  /** @format int32 */
-  order?: number;
 }
 
 export interface SearchFacet {
@@ -382,7 +306,6 @@ export interface GetGroceryItemResponse {
   /** @format date-time */
   modifiedOn?: string;
   recipes?: GetGroceryItemResponseRecipe[];
-  groceryAisle?: GetGroceryItemResponseGroceryAisle | null;
   storageLocations?: string[];
   groceryStores?: string[];
 }
@@ -395,22 +318,12 @@ export interface GetGroceryItemResponseRecipe {
   image?: string | null;
 }
 
-export interface GetGroceryItemResponseGroceryAisle {
-  /** @format int32 */
-  id?: number;
-  name?: string;
-  /** @format int32 */
-  order?: number;
-}
-
 export interface SaveGroceryItemRequest {
   /** @format int32 */
   id?: number;
   name?: string;
   /** @format int32 */
   inventoryQuantity?: number | null;
-  /** @format int32 */
-  groceryAisleId?: number | null;
   storageLocations?: string[];
   groceryStores?: string[];
 }
@@ -582,8 +495,6 @@ export interface GetMealPlanResponseRecipeGroceryItem {
   quantity?: number;
   /** @format int32 */
   order?: number;
-  /** @format int32 */
-  groceryAisleId?: number | null;
 }
 
 export interface SaveMealPlanRequest {
@@ -969,53 +880,6 @@ export interface CategoriesDeleteParams {
   id: number;
 }
 
-export interface GroceryAislesListParams {
-  /** Name contains (case-insensitive) */
-  name?: string | null;
-  /** Specify to show items that have relations or no relations */
-  isUnused?: boolean | null;
-  /** Column to sort by (case-insensitive). Options are: name, order, groceryItemCount. Default if empty is order. */
-  sortBy?: string | null;
-  /**
-   * Sort descending instead of ascending
-   * @default false
-   */
-  sortDescending?: boolean;
-  /**
-   * Set false to get all results
-   * @default true
-   */
-  isPagingEnabled?: boolean;
-  /**
-   * The page of results to retrieve
-   * @format int32
-   * @default 1
-   */
-  page?: number;
-  /**
-   * How many items in a page
-   * @format int32
-   * @default 30
-   */
-  take?: number;
-}
-
-export interface GroceryAislesGetParams {
-  /**
-   * The ID of the grocery aisle to get
-   * @format int32
-   */
-  id: number;
-}
-
-export interface GroceryAislesDeleteParams {
-  /**
-   * The ID of the grocery aisle
-   * @format int32
-   */
-  id: number;
-}
-
 export interface GroceryItemsSearchParams {
   /** Search text (case-insensitive) */
   searchText?: string | null;
@@ -1026,8 +890,6 @@ export interface GroceryItemsSearchParams {
    * @default false
    */
   matchAllStorageLocations?: boolean;
-  /** Grocery aisle IDs to filter on */
-  groceryAisles?: number[] | null;
   /** Grocery store IDs to filter on */
   groceryStores?: number[] | null;
   /**

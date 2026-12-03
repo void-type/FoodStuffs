@@ -19,7 +19,6 @@ public class FoodStuffsContext : DbContext
     }
 
     public virtual DbSet<Category> Categories { get; set; } = null!;
-    public virtual DbSet<GroceryAisle> GroceryAisles { get; set; } = null!;
     public virtual DbSet<Image> Images { get; set; } = null!;
     public virtual DbSet<MealPlan> MealPlans { get; set; } = null!;
     public virtual DbSet<Recipe> Recipes { get; set; } = null!;

@@ -2,7 +2,6 @@
 import { FontAwesomeIcon } from '@fortawesome/vue-fontawesome';
 import { computed } from 'vue';
 import useCategoryStore from '@/stores/categoryStore';
-import useGroceryAisleStore from '@/stores/groceryAisleStore';
 import useGroceryItemStore from '@/stores/groceryItemStore';
 import useGroceryStoreStore from '@/stores/groceryStoreStore';
 import useMealPlanStore from '@/stores/mealPlanStore';
@@ -15,7 +14,6 @@ const groceryItemStore = useGroceryItemStore();
 const categoryStore = useCategoryStore();
 const groceryStoreStore = useGroceryStoreStore();
 const storageLocationStore = useStorageLocationStore();
-const groceryAisleStore = useGroceryAisleStore();
 
 const hasCurrentMealPlan = computed(() => (mealPlanStore.currentMealPlan.id || 0) > 0);
 </script>
@@ -78,18 +76,6 @@ const hasCurrentMealPlan = computed(() => (mealPlanStore.currentMealPlan.id || 0
             class="dropdown-item"
           >
             Categories
-          </router-link>
-        </li>
-        <li><hr class="dropdown-divider"></li>
-        <li>
-          <router-link
-            :to="{
-              name: 'groceryAisleList',
-              query: groceryAisleStore.currentQueryParams,
-            }"
-            class="dropdown-item"
-          >
-            Grocery Aisles
           </router-link>
         </li>
         <li><hr class="dropdown-divider"></li>

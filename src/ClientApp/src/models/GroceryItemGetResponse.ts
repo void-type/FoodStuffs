@@ -1,6 +1,5 @@
 import type {
   GetGroceryItemResponse,
-  GetGroceryItemResponseGroceryAisle,
   GetGroceryItemResponseRecipe,
 } from '@/api/data-contracts';
 
@@ -20,8 +19,6 @@ export default class GroceryItemGetResponse implements GetGroceryItemResponse {
   public modifiedOn = '';
 
   public recipes: GetGroceryItemResponseRecipe[] = [];
-
-  public groceryAisle: GetGroceryItemResponseGroceryAisle | null = null;
 
   public storageLocations: string[] = [];
 

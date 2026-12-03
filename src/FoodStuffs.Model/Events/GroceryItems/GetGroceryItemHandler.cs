@@ -36,12 +36,6 @@ public class GetGroceryItemHandler(FoodStuffsContext data) : CustomEventHandlerA
                         Slug: r.Slug,
                         Image: r.DefaultImage?.FileName))
                     .OrderBy(r => r.Name, StringComparer.OrdinalIgnoreCase)],
-                GroceryAisle: m.GroceryAisle is not null
-                    ? new GetGroceryItemResponseGroceryAisle(
-                        Id: m.GroceryAisle.Id,
-                        Name: m.GroceryAisle.Name,
-                        Order: m.GroceryAisle.Order)
-                    : null,
                 StorageLocations: [.. m.StorageLocations
                     .Select(c => c.Name)
                     .Order(StringComparer.Ordinal)],

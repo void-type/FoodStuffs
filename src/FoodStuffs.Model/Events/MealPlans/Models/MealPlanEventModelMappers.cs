@@ -42,8 +42,7 @@ public static class MealPlanEventModelMappers
                                 Name: i.GroceryItem.Name,
                                 InventoryQuantity: i.GroceryItem.InventoryQuantity,
                                 Quantity: i.Quantity,
-                                Order: i.Order,
-                                GroceryAisleId: i.GroceryItem.GroceryAisle?.Id)
+                                Order: i.Order)
                         )
                         .OrderBy(i => i.Order)]))
                 .OrderBy(rel => rel.Order)]);

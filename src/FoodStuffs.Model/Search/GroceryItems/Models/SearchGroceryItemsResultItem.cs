@@ -10,5 +10,4 @@ public record SearchGroceryItemsResultItem(
     DateTimeOffset CreatedOn,
     DateTimeOffset ModifiedOn,
     List<SearchGroceryItemsResultItemStorageLocation> StorageLocations,
-    List<SearchGroceryItemsResultItemGroceryStore> GroceryStores,
-    SearchGroceryItemsResultItemGroceryAisle? GroceryAisle);
+    List<SearchGroceryItemsResultItemGroceryStore> GroceryStores);

@@ -10,7 +10,6 @@ import AppScrollToTop from '@/components/AppScrollToTop.vue';
 import AppSearchInput from '@/components/AppSearchInput.vue';
 import EntityTablePager from '@/components/EntityTablePager.vue';
 import GroceryItemInventoryQuantity from '@/components/GroceryItemInventoryQuantity.vue';
-import GroceryItemSearchGroceryAislesFilter from '@/components/GroceryItemSearchGroceryAislesFilter.vue';
 import GroceryItemSearchGroceryStoresFilter from '@/components/GroceryItemSearchGroceryStoresFilter.vue';
 import GroceryItemSearchStorageLocationsFilter from '@/components/GroceryItemSearchStorageLocationsFilter.vue';
 import TagBadge from '@/components/TagBadge.vue';
@@ -41,10 +40,6 @@ const { sortOptions } = Choices;
 const storageLocationsFilterModel = ref({
   storageLocations: [] as Array<number>,
   matchAllStorageLocations: false,
-});
-
-const groceryAislesFilterModel = ref({
-  groceryAisles: [] as Array<number>,
 });
 
 const groceryStoresFilterModel = ref({
@@ -166,17 +161,6 @@ function setListRequestFromQuery() {
           : [];
       }) || [];
 
-  const groceryAisles
-    = props.query.groceryAisles
-      ?.toString()
-      ?.split(',')
-      .flatMap((x) => {
-        const n = toNumberOrNull(x);
-        return n
-          ? [n]
-          : [];
-      }) || [];
-
   storageLocationsFilterModel.value.storageLocations = storageLocations;
   storageLocationsFilterModel.value.matchAllStorageLocations
     = props.query.matchAllStorageLocations === 'true';
@@ -185,14 +169,11 @@ function setListRequestFromQuery() {
   groceryStoresFilterModel.value.matchAllGroceryStores
     = props.query.matchAllGroceryStores === 'true';
 
-  groceryAislesFilterModel.value.groceryAisles = groceryAisles;
-
   groceryItemStore.setListRequest({
     ...new GroceryItemsSearchRequest(),
     ...props.query,
     storageLocations,
     groceryStores,
-    groceryAisles,
     page: toNumber(Number(props.query.page), 1),
     take: toNumber(Number(props.query.take), Choices.defaultPaginationTake.value),
   });
@@ -204,10 +185,6 @@ const storageLocationFacets = computed(() => {
 
 const groceryStoreFacets = computed(() => {
   return listFacets.value.find(x => x.fieldName === 'GroceryStores')?.values || [];
-});
-
-const groceryAisleFacets = computed(() => {
-  return listFacets.value.find(x => x.fieldName === 'GroceryAisle')?.values || [];
 });
 
 const unusedFilterText = computed(() => {
@@ -240,10 +217,6 @@ const activeFilterCount = computed(() => {
   }
 
   if (groceryStoresFilterModel.value.groceryStores.length > 0) {
-    count += 1;
-  }
-
-  if (groceryAislesFilterModel.value.groceryAisles.length > 0) {
     count += 1;
   }
 
@@ -317,28 +290,6 @@ watch(
       groceryItemStore.setListRequest({
         ...listRequest.value,
         ...groceryStoresFilterModel.value,
-        page: 1,
-      });
-
-      navigateSearch(false);
-    }
-  },
-  { deep: true },
-);
-
-watch(
-  groceryAislesFilterModel,
-  () => {
-    const { groceryAisles } = listRequest.value;
-
-    const initialModel = {
-      groceryAisles,
-    };
-
-    if (JSON.stringify(initialModel) !== JSON.stringify(groceryAislesFilterModel.value)) {
-      groceryItemStore.setListRequest({
-        ...listRequest.value,
-        ...groceryAislesFilterModel.value,
         page: 1,
       });
 
@@ -444,20 +395,6 @@ watch(
                 Grocery Stores<span v-if="groceryStoresFilterModel.groceryStores.length"> ({{ groceryStoresFilterModel.groceryStores.length }})</span>
               </button>
             </li>
-            <li class="nav-item" role="presentation">
-              <button
-                id="groceryAislesTabDesktop"
-                class="nav-link"
-                data-bs-toggle="tab"
-                data-bs-target="#groceryAislesTabPaneDesktop"
-                type="button"
-                role="tab"
-                aria-controls="groceryAislesTabPaneDesktop"
-                aria-selected="false"
-              >
-                Grocery Aisles<span v-if="groceryAislesFilterModel.groceryAisles.length"> ({{ groceryAislesFilterModel.groceryAisles.length }})</span>
-              </button>
-            </li>
           </ul>
           <div class="tab-content border border-top-0 rounded-bottom p-3">
             <GroceryItemSearchStorageLocationsFilter
@@ -470,11 +407,6 @@ watch(
               v-model="groceryStoresFilterModel"
               :facet-values="groceryStoreFacets"
               tab-pane-id="groceryStoresTabPaneDesktop"
-            />
-            <GroceryItemSearchGroceryAislesFilter
-              v-model="groceryAislesFilterModel"
-              :facet-values="groceryAisleFacets"
-              tab-pane-id="groceryAislesTabPaneDesktop"
             />
           </div>
         </div>
@@ -658,20 +590,6 @@ watch(
                       Grocery Stores<span v-if="groceryStoresFilterModel.groceryStores.length"> ({{ groceryStoresFilterModel.groceryStores.length }})</span>
                     </button>
                   </li>
-                  <li class="nav-item" role="presentation">
-                    <button
-                      id="groceryAislesTabMobile"
-                      class="nav-link"
-                      data-bs-toggle="tab"
-                      data-bs-target="#groceryAislesTabPaneMobile"
-                      type="button"
-                      role="tab"
-                      aria-controls="groceryAislesTabPaneMobile"
-                      aria-selected="false"
-                    >
-                      Grocery Aisles<span v-if="groceryAislesFilterModel.groceryAisles.length"> ({{ groceryAislesFilterModel.groceryAisles.length }})</span>
-                    </button>
-                  </li>
                 </ul>
                 <div class="tab-content border border-top-0 rounded-bottom p-3">
                   <GroceryItemSearchStorageLocationsFilter
@@ -684,11 +602,6 @@ watch(
                     v-model="groceryStoresFilterModel"
                     :facet-values="groceryStoreFacets"
                     tab-pane-id="groceryStoresTabPaneMobile"
-                  />
-                  <GroceryItemSearchGroceryAislesFilter
-                    v-model="groceryAislesFilterModel"
-                    :facet-values="groceryAisleFacets"
-                    tab-pane-id="groceryAislesTabPaneMobile"
                   />
                 </div>
               </div>
@@ -715,7 +628,7 @@ watch(
                 Recipes
               </th>
               <th scope="col">
-                Location, Store &amp; Aisle
+                Location &amp; Store
               </th>
             </tr>
           </thead>
@@ -751,11 +664,6 @@ watch(
                     :tag="{ name: store.name }"
                     :to="RouterHelper.searchGroceryItemsByGroceryStore(store)"
                   />
-                  <TagBadge
-                    v-if="groceryItem.groceryAisle"
-                    :tag="{ name: groceryItem.groceryAisle.name }"
-                    :to="RouterHelper.searchGroceryItemsByGroceryAisle(groceryItem.groceryAisle)"
-                  />
                 </div>
               </td>
             </tr>
@@ -776,7 +684,7 @@ watch(
 
 <style lang="scss" scoped>
 // Below md each row becomes a stacked block: name and inventory on top, recipe count, then the
-// location/store/aisle badges across the full width.
+// location/store badges across the full width.
 @media (max-width: 767.98px) {
   .table-grocery-items {
     thead {

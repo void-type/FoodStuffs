@@ -9,7 +9,7 @@ public class SaveGroceryItemRequestValidatorTests
     [Fact]
     public void GroceryItem_invalid_when_inventory_quantity_null()
     {
-        var request = new SaveGroceryItemRequest(0, "Item", null, null, [], []);
+        var request = new SaveGroceryItemRequest(0, "Item", null, [], []);
         var validator = new SaveGroceryItemRequestValidator();
         var result = validator.Validate(request);
 
@@ -22,7 +22,7 @@ public class SaveGroceryItemRequestValidatorTests
     [InlineData(-100)]
     public void GroceryItem_invalid_when_inventory_quantity_negative(int quantity)
     {
-        var request = new SaveGroceryItemRequest(0, "Item", quantity, null, [], []);
+        var request = new SaveGroceryItemRequest(0, "Item", quantity, [], []);
         var validator = new SaveGroceryItemRequestValidator();
         var result = validator.Validate(request);
 
@@ -36,7 +36,7 @@ public class SaveGroceryItemRequestValidatorTests
     [InlineData(100)]
     public void GroceryItem_valid_when_inventory_quantity_non_negative(int quantity)
     {
-        var request = new SaveGroceryItemRequest(0, "Item", quantity, null, [], []);
+        var request = new SaveGroceryItemRequest(0, "Item", quantity, [], []);
         var validator = new SaveGroceryItemRequestValidator();
         var result = validator.Validate(request);
 

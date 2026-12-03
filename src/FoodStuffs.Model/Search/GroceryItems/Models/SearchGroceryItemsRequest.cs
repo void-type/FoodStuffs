@@ -6,7 +6,6 @@ public record SearchGroceryItemsRequest(
     string? SearchText,
     int[]? StorageLocationIds,
     bool MatchAllStorageLocations,
-    int[]? GroceryAisleIds,
     int[]? GroceryStoreIds,
     bool MatchAllGroceryStores,
     bool? IsOutOfStock,

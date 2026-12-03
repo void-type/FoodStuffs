@@ -16,7 +16,6 @@ async (page) => {
   const entities = [
     { key: 'recipe', seg: 'recipes', api: 'recipes', name: '#name' },
     { key: 'category', seg: 'categories', api: 'categories', name: '#name' },
-    { key: 'aisle', seg: 'grocery-aisles', api: 'grocery-aisles', name: '#name' },
     { key: 'store', seg: 'grocery-stores', api: 'grocery-stores', name: '#name' },
     { key: 'location', seg: 'storage-locations', api: 'storage-locations', name: '#name' },
     { key: 'item', seg: 'grocery-items', api: 'grocery-items', name: '#name' },

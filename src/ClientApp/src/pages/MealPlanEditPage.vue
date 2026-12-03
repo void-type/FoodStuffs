@@ -2,7 +2,6 @@
 import type {
   GetMealPlanResponseExcludedGroceryItem,
   GetMealPlanResponseRecipe,
-  ListGroceryAislesResponse,
   SearchGroceryItemsResultItem,
 } from '@/api/data-contracts';
 import type { HttpResponse } from '@/api/http-client';
@@ -337,21 +336,6 @@ function findGroceryItem(id: number | undefined) {
   return groceryItemOptions.value.find(x => x.id === id);
 }
 
-const groceryAisleOptions = ref([] as Array<ListGroceryAislesResponse>);
-
-async function fetchGroceryAisles() {
-  try {
-    const response = await api().groceryAislesList({ isPagingEnabled: false });
-    groceryAisleOptions.value = (response.data.items || []) as Array<ListGroceryAislesResponse>;
-  } catch (error) {
-    messageStore.setApiFailureMessages(error as HttpResponse<unknown, unknown>);
-  }
-}
-
-function findGroceryAisle(id: number | undefined) {
-  return groceryAisleOptions.value.find(x => x.id === id);
-}
-
 function findRecipesForGroceryItem(id: number | undefined) {
   if (!id) {
     return [];
@@ -527,7 +511,6 @@ async function onThawMeatReminderToggle() {
 
 onMounted(async () => {
   await fetchGroceryItems();
-  await fetchGroceryAisles();
 
   try {
     const haEnabledResponse = await api().homeAssistantIsEnabled();
@@ -731,7 +714,6 @@ onMounted(async () => {
             :on-item-click="addToPantry"
             :show-copy-list="true"
             :get-grocery-item-details="findGroceryItem"
-            :get-grocery-aisle-details="findGroceryAisle"
             :get-recipes-for-grocery-item="findRecipesForGroceryItem"
           />
         </div>
@@ -744,7 +726,6 @@ onMounted(async () => {
             :collapsable="true"
             :collapsed="true"
             :get-grocery-item-details="findGroceryItem"
-            :get-grocery-aisle-details="findGroceryAisle"
             :get-recipes-for-grocery-item="findRecipesForGroceryItem"
           />
         </div>
