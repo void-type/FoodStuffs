@@ -1,11 +1,55 @@
 <script lang="ts" setup>
 import type { Message } from '@/stores/messageStore';
 import { storeToRefs } from 'pinia';
+import { computed } from 'vue';
 import useMessageStore from '@/stores/messageStore';
 
 const messageStore = useMessageStore();
 const { messages } = storeToRefs(messageStore);
 const { clearMessage } = messageStore;
+
+interface DisplayedMessage {
+  message: Message;
+  // Every stored message the displayed one stands for.
+  members: Message[];
+}
+
+// Messages with the same text show once with a count, like a validation failure repeated for each row in error.
+// All of them stay in the store, so each field in error is still marked. Messages with an action never collapse.
+const displayedMessages = computed(() => {
+  const groups = new Map<string, DisplayedMessage>();
+  const displayed: DisplayedMessage[] = [];
+
+  messages.value.forEach((message) => {
+    const groupKey = message.action
+      ? null
+      : `${message.isError}|${message.text}`;
+    const group = groupKey === null
+      ? undefined
+      : groups.get(groupKey);
+
+    if (group) {
+      group.members.push(message);
+      return;
+    }
+
+    const entry = {
+      message,
+      members: [message],
+    };
+    displayed.push(entry);
+
+    if (groupKey !== null) {
+      groups.set(groupKey, entry);
+    }
+  });
+
+  return displayed;
+});
+
+function onClose(entry: DisplayedMessage) {
+  entry.members.forEach(clearMessage);
+}
 
 async function onAction(message: Message) {
   clearMessage(message);
@@ -17,7 +61,7 @@ async function onAction(message: Message) {
   <div id="message-center" class="sticky-bottom d-print-none">
     <transition-group v-if="messages.length > 0" name="list" class="alert-wrapper" tag="div" appear>
       <div
-        v-for="message in messages"
+        v-for="{ message, members } in displayedMessages"
         :key="message.id"
         class="alert alert-dismissible" :class="{
           'alert-danger': message.isError,
@@ -25,6 +69,7 @@ async function onAction(message: Message) {
         }"
       >
         {{ message.text }}
+        <span v-if="members.length > 1" class="badge rounded-pill text-bg-secondary ms-1">×{{ members.length }}</span>
         <button
           v-if="message.action"
           type="button"
@@ -37,7 +82,7 @@ async function onAction(message: Message) {
           type="button"
           class="btn-close"
           aria-label="Close message"
-          @click="clearMessage(message)"
+          @click="onClose({ message, members })"
         />
       </div>
     </transition-group>
