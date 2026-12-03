@@ -15,7 +15,7 @@ namespace FoodStuffs.Web.Controllers.Api;
 /// <summary>
 /// Manage recipes.
 /// </summary>
-[Route(ApiRouteAttribute.BasePath + "/recipes")]
+[Route(ApiRoutes.BasePath + "/recipes")]
 public class RecipesController : ControllerBase
 {
     /// <summary>

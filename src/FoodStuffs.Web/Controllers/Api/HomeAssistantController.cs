@@ -10,7 +10,7 @@ namespace FoodStuffs.Web.Controllers.Api;
 /// <summary>
 /// Manage Home Assistant interactions.
 /// </summary>
-[Route(ApiRouteAttribute.BasePath + "/home-assistant")]
+[Route(ApiRoutes.BasePath + "/home-assistant")]
 public class HomeAssistantController : ControllerBase
 {
     /// <summary>

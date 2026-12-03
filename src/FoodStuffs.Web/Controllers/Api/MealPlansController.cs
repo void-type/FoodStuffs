@@ -13,7 +13,7 @@ namespace FoodStuffs.Web.Controllers.Api;
 /// <summary>
 /// Manage meal plans.
 /// </summary>
-[Route(ApiRouteAttribute.BasePath + "/meal-plans")]
+[Route(ApiRoutes.BasePath + "/meal-plans")]
 public class MealPlansController : ControllerBase
 {
     /// <summary>
