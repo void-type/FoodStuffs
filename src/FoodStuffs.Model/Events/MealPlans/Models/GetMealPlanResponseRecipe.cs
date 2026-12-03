@@ -5,7 +5,7 @@ public record GetMealPlanResponseRecipe(
     string Name,
     int Order,
     bool IsComplete,
-    int mealPlanningSidesCount,
+    int MealPlanningSidesCount,
     string? Image,
     List<GetMealPlanResponseRecipeCategory> Categories,
     List<GetMealPlanResponseRecipeGroceryItem> GroceryItems);

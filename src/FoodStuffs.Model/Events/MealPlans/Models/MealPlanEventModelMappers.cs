@@ -25,7 +25,7 @@ public static class MealPlanEventModelMappers
                     Name: rel.Recipe.Name,
                     Order: rel.Order,
                     IsComplete: rel.IsComplete,
-                    mealPlanningSidesCount: rel.Recipe.MealPlanningSidesCount,
+                    MealPlanningSidesCount: rel.Recipe.MealPlanningSidesCount,
                     Image: rel.Recipe.DefaultImage?.FileName,
                     Categories: [.. rel.Recipe.Categories
                         .Select(c => new GetMealPlanResponseRecipeCategory(
