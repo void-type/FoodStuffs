@@ -90,7 +90,7 @@ try {
   Stop-OnError
 
   if (-not $SkipOutdated) {
-    dotnet outdated
+    dotnet outdated @outdatedArgs
   }
 
   dotnet build --configuration "$Configuration" --no-restore

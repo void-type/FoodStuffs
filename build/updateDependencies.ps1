@@ -15,11 +15,11 @@ try {
 
   Set-Location -Path $projectRoot
   dotnet tool update --all
-  dotnet outdated -u
+  dotnet outdated @outdatedArgs -u
 
   if ($LASTEXITCODE -ne 0) {
     Write-Warning "Some packages could not be updated automatically. Update them by hand in Directory.Packages.props."
-    dotnet outdated
+    dotnet outdated @outdatedArgs
   }
 
 } finally {
