@@ -19,6 +19,7 @@ import {
   subtractGroceryItem,
 } from '@/models/MealPlanStoreHelper';
 import MealPlanWorking from '@/models/MealPlanWorking';
+import ProblemDetailsHelper from '@/models/ProblemDetailsHelper';
 import useMessageStore from './messageStore';
 
 interface MealPlanStoreState {
@@ -260,8 +261,10 @@ export default defineStore('mealPlan', {
         const response = await api().mealPlansGet({ id });
         this.currentMealPlan = response.data;
       } catch (error) {
-        // The meal plan was deleted elsewhere.
-        if ((error as HttpResponse<unknown, unknown>).status === 400) {
+        const response = error as HttpResponse<unknown, unknown>;
+
+        // The meal plan was deleted elsewhere, a domain failure. A malformed request (problem details) isn't that.
+        if (response.status === 400 && ProblemDetailsHelper.isFailureSet(response.error)) {
           this.newCurrentMealPlan();
         }
       }

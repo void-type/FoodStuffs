@@ -134,6 +134,30 @@ async (page) => {
     await page.unroute('**/api/images**');
     await expectState('failed upload clears the indicator and adds nothing', { count: 2, uploading: false });
 
+    // Framework error responses (application/problem+json) must show up as readable messages. The 500 shows the trace ID
+    // so a user can report it, and a 500 with no usable body (like one from a proxy) must not leak a parse error.
+    const messageText = () => page.evaluate(() => document.querySelector('#message-center')?.textContent || '');
+    const failUpload = async (response) => {
+      await page.route('**/api/images**', r => (r.request().method() === 'POST' ? r.fulfill(response) : r.continue()));
+      await page.setInputFiles('#upload-file', await file('s.png', '#ff00ff'));
+      await page.waitForTimeout(1200);
+      const text = await messageText();
+      await page.unroute('**/api/images**');
+      await settle(2);
+      return text;
+    };
+    const problem = (status, body) => ({ status, contentType: 'application/problem+json', body: JSON.stringify({ status, ...body }) });
+
+    const validationText = await failUpload(problem(400, { title: 'One or more validation errors occurred.', errors: { RecipeId: ['The value is not valid.'] }, traceId: 'e2e-trace-400' }));
+    check('problem details 400 shows its messages', validationText.includes('The value is not valid.'), validationText.trim());
+
+    const serverText = await failUpload(problem(500, { title: 'An error occurred while processing your request.', traceId: 'e2e-trace-500' }));
+    check('problem details 500 shows the title and trace ID', serverText.includes('An error occurred while processing your request.') && serverText.includes('e2e-trace-500'), serverText.trim());
+
+    const emptyText = await failUpload({ status: 500, contentType: 'text/plain', body: '' });
+    check('500 without a body shows a generic message', /server encountered an error/i.test(emptyText) && !/JSON/i.test(emptyText), emptyText.trim());
+    await expectState('failed uploads add nothing', { count: 2, uploading: false });
+
     await page.click(nav);
     await page.waitForURL('**/meal-plans');
     await page.goBack();
