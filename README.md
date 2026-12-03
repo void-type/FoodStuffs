@@ -63,7 +63,7 @@ Run build.ps1 to make a production build.
 ./build/build.ps1
 ```
 
-CI runs on [GitHub Actions](https://github.com/void-type/FoodStuffs/actions/workflows/ci.yml). To tag and create a GitHub release, run the CI workflow manually on main. Deployment is done from a local build with the scripts below.
+CI runs on [GitHub Actions](https://github.com/void-type/FoodStuffs/actions/workflows/ci.yml). To tag and create a GitHub release, run the CI workflow manually on main. The release notes list the commit subjects since the previous release tag (`build/releaseNotes.ps1`). Start a commit subject with `[skip notes]` to leave it out. Deployment is done from a local build with the scripts below.
 
 ### IIS Deployment
 
