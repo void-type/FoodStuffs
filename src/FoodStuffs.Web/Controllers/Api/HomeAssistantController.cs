@@ -11,7 +11,7 @@ namespace FoodStuffs.Web.Controllers.Api;
 /// Manage Home Assistant interactions.
 /// </summary>
 [Route(ApiRoutes.BasePath + "/home-assistant")]
-public class HomeAssistantController : ControllerBase
+public class HomeAssistantController : ApiControllerBase
 {
     /// <summary>
     /// Get whether Home Assistant integration is enabled. This can be used by the client to conditionally show Home Assistant-related features.

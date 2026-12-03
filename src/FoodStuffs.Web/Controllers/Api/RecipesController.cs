@@ -16,7 +16,7 @@ namespace FoodStuffs.Web.Controllers.Api;
 /// Manage recipes.
 /// </summary>
 [Route(ApiRoutes.BasePath + "/recipes")]
-public class RecipesController : ControllerBase
+public class RecipesController : ApiControllerBase
 {
     /// <summary>
     /// Search for recipes using the following criteria. All are optional and some have defaults.

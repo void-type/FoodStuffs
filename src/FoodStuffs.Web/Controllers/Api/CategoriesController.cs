@@ -13,7 +13,7 @@ namespace FoodStuffs.Web.Controllers.Api;
 /// Manage categories.
 /// </summary>
 [Route(ApiRoutes.BasePath + "/categories")]
-public class CategoriesController : ControllerBase
+public class CategoriesController : ApiControllerBase
 {
     /// <summary>
     /// List categories. All parameters are optional and some have defaults.

@@ -15,7 +15,7 @@ namespace FoodStuffs.Web.Controllers.Api;
 /// Manage grocery items.
 /// </summary>
 [Route(ApiRoutes.BasePath + "/grocery-items")]
-public class GroceryItemsController : ControllerBase
+public class GroceryItemsController : ApiControllerBase
 {
     /// <summary>
     /// Search for grocery items using the following criteria. All are optional and some have defaults.
