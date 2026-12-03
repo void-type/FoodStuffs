@@ -8,6 +8,8 @@ is_global = true
 dotnet_diagnostic.IDE0005.severity = warning
 # IDE0060: Remove unused parameter
 dotnet_diagnostic.IDE0060.severity = warning
+# IDE1006: Naming rule violations. The naming rules are in .editorconfig, and this makes them fail the build instead of only showing in the IDE
+dotnet_diagnostic.IDE1006.severity = warning
 
 # Async
 # ASP.NET Core has no synchronization context, so ConfigureAwait(false) isn't needed in an app.
