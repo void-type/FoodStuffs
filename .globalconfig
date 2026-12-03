@@ -19,6 +19,8 @@ dotnet_diagnostic.RCS1090.severity = none
 dotnet_diagnostic.RCS1229.severity = warning
 # CA2016: Forward the 'CancellationToken' parameter to methods
 dotnet_diagnostic.CA2016.severity = warning
+# MA0040: Use an overload with a CancellationToken, such as HttpContext.RequestAborted
+dotnet_diagnostic.MA0040.severity = warning
 
 # Code metrics and dead-code analysis
 dotnet_diagnostic.CA1501.severity = warning

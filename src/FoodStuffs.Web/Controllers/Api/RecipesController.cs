@@ -49,7 +49,8 @@ public class RecipesController : ApiControllerBase
         string? randomSortSeed = null,
         bool isPagingEnabled = true,
         int page = 1,
-        int take = 30)
+        int take = 30,
+        CancellationToken cancellationToken = default)
     {
         var request = new SearchRecipesRequest(
             SearchText: searchText,
@@ -65,7 +66,7 @@ public class RecipesController : ApiControllerBase
             Take: take);
 
         return await searchHandler
-            .Handle(request)
+            .Handle(request, cancellationToken)
             .MapAsync(HttpResponder.Respond);
     }
 
@@ -83,7 +84,8 @@ public class RecipesController : ApiControllerBase
         SuggestRecipesHandler suggestHandler,
         string? searchText = null,
         bool isPagingEnabled = true,
-        int take = 8)
+        int take = 8,
+        CancellationToken cancellationToken = default)
     {
         var request = new SuggestRecipesRequest(
             SearchText: searchText,
@@ -92,7 +94,7 @@ public class RecipesController : ApiControllerBase
             Take: take);
 
         return await suggestHandler
-            .Handle(request)
+            .Handle(request, cancellationToken)
             .MapAsync(HttpResponder.Respond);
     }
 
@@ -104,12 +106,12 @@ public class RecipesController : ApiControllerBase
     [HttpGet("{id}")]
     [ProducesResponseType(typeof(GetRecipeResponse), 200)]
     [ProducesResponseType(typeof(IItemSet<IFailure>), 400)]
-    public async Task<IActionResult> GetAsync(GetRecipeHandler getHandler, int id)
+    public async Task<IActionResult> GetAsync(GetRecipeHandler getHandler, int id, CancellationToken cancellationToken)
     {
         var request = new GetRecipeRequest(id);
 
         return await getHandler
-            .Handle(request)
+            .Handle(request, cancellationToken)
             .MapAsync(HttpResponder.Respond);
     }
 
@@ -121,10 +123,10 @@ public class RecipesController : ApiControllerBase
     [HttpPost]
     [ProducesResponseType(typeof(EntityResponse<GetRecipeResponse>), 200)]
     [ProducesResponseType(typeof(IItemSet<IFailure>), 400)]
-    public async Task<IActionResult> SaveAsync(SaveRecipeHandler saveHandler, SaveRecipeRequest request)
+    public async Task<IActionResult> SaveAsync(SaveRecipeHandler saveHandler, SaveRecipeRequest request, CancellationToken cancellationToken)
     {
         return await saveHandler
-            .Handle(request)
+            .Handle(request, cancellationToken)
             .MapAsync(HttpResponder.Respond);
     }
 
@@ -136,12 +138,12 @@ public class RecipesController : ApiControllerBase
     [HttpDelete("{id}")]
     [ProducesResponseType(typeof(EntityMessage<int>), 200)]
     [ProducesResponseType(typeof(IItemSet<IFailure>), 400)]
-    public async Task<IActionResult> DeleteAsync(DeleteRecipeHandler deleteHandler, int id)
+    public async Task<IActionResult> DeleteAsync(DeleteRecipeHandler deleteHandler, int id, CancellationToken cancellationToken)
     {
         var request = new DeleteRecipeRequest(id);
 
         return await deleteHandler
-            .Handle(request)
+            .Handle(request, cancellationToken)
             .MapAsync(HttpResponder.Respond);
     }
 
@@ -155,7 +157,7 @@ public class RecipesController : ApiControllerBase
     [HttpGet("deleted")]
     [ProducesResponseType(typeof(ListDeletedRecipesResponse), 200)]
     [ProducesResponseType(typeof(IItemSet<IFailure>), 400)]
-    public async Task<IActionResult> ListDeletedAsync(ListDeletedRecipesHandler listHandler, bool isPagingEnabled = true, int page = 1, int take = 30)
+    public async Task<IActionResult> ListDeletedAsync(ListDeletedRecipesHandler listHandler, bool isPagingEnabled = true, int page = 1, int take = 30, CancellationToken cancellationToken = default)
     {
         var request = new ListDeletedRecipesRequest(
             IsPagingEnabled: isPagingEnabled,
@@ -163,7 +165,7 @@ public class RecipesController : ApiControllerBase
             Take: take);
 
         return await listHandler
-            .Handle(request)
+            .Handle(request, cancellationToken)
             .MapAsync(HttpResponder.Respond);
     }
 
@@ -174,10 +176,10 @@ public class RecipesController : ApiControllerBase
     [HttpDelete("deleted")]
     [ProducesResponseType(typeof(UserMessage), 200)]
     [ProducesResponseType(typeof(IItemSet<IFailure>), 400)]
-    public async Task<IActionResult> EmptyRecycleBinAsync(EmptyRecycleBinHandler emptyHandler)
+    public async Task<IActionResult> EmptyRecycleBinAsync(EmptyRecycleBinHandler emptyHandler, CancellationToken cancellationToken)
     {
         return await emptyHandler
-            .Handle(new EmptyRecycleBinRequest())
+            .Handle(new EmptyRecycleBinRequest(), cancellationToken)
             .MapAsync(HttpResponder.Respond);
     }
 
@@ -189,12 +191,12 @@ public class RecipesController : ApiControllerBase
     [HttpPost("{id}/restore")]
     [ProducesResponseType(typeof(EntityMessage<int>), 200)]
     [ProducesResponseType(typeof(IItemSet<IFailure>), 400)]
-    public async Task<IActionResult> RestoreAsync(RestoreRecipeHandler restoreHandler, int id)
+    public async Task<IActionResult> RestoreAsync(RestoreRecipeHandler restoreHandler, int id, CancellationToken cancellationToken)
     {
         var request = new RestoreRecipeRequest(id);
 
         return await restoreHandler
-            .Handle(request)
+            .Handle(request, cancellationToken)
             .MapAsync(HttpResponder.Respond);
     }
 
@@ -206,12 +208,12 @@ public class RecipesController : ApiControllerBase
     [HttpDelete("{id}/permanent")]
     [ProducesResponseType(typeof(EntityMessage<int>), 200)]
     [ProducesResponseType(typeof(IItemSet<IFailure>), 400)]
-    public async Task<IActionResult> PermanentlyDeleteAsync(PermanentlyDeleteRecipeHandler deleteHandler, int id)
+    public async Task<IActionResult> PermanentlyDeleteAsync(PermanentlyDeleteRecipeHandler deleteHandler, int id, CancellationToken cancellationToken)
     {
         var request = new PermanentlyDeleteRecipeRequest(id);
 
         return await deleteHandler
-            .Handle(request)
+            .Handle(request, cancellationToken)
             .MapAsync(HttpResponder.Respond);
     }
 
@@ -220,9 +222,10 @@ public class RecipesController : ApiControllerBase
     /// </summary>
     [HttpPost("rebuild-index")]
     [ProducesResponseType(typeof(UserMessage), 200)]
-    public async Task<IActionResult> RebuildAsync(ISearchIndexService searchIndex, CancellationToken cancellationToken)
+    public async Task<IActionResult> RebuildAsync(ISearchIndexService searchIndex)
     {
-        await searchIndex.RebuildAsync(SearchIndex.Recipes, cancellationToken);
+        // A rebuild empties the index first, so it runs to completion even if the client disconnects.
+        await searchIndex.RebuildAsync(SearchIndex.Recipes, CancellationToken.None);
 
         return HttpResponder.Respond(Result.Ok(new UserMessage("Recipe index rebuilt.")));
     }

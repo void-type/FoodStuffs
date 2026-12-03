@@ -52,7 +52,8 @@ public class GroceryItemsController : ApiControllerBase
         string? randomSortSeed = null,
         bool isPagingEnabled = true,
         int page = 1,
-        int take = 30)
+        int take = 30,
+        CancellationToken cancellationToken = default)
     {
         var request = new SearchGroceryItemsRequest(
             SearchText: searchText,
@@ -70,7 +71,7 @@ public class GroceryItemsController : ApiControllerBase
             Take: take);
 
         return await searchHandler
-            .Handle(request)
+            .Handle(request, cancellationToken)
             .MapAsync(HttpResponder.Respond);
     }
 
@@ -88,7 +89,8 @@ public class GroceryItemsController : ApiControllerBase
         SuggestGroceryItemsHandler suggestHandler,
         string? searchText = null,
         bool isPagingEnabled = true,
-        int take = 8)
+        int take = 8,
+        CancellationToken cancellationToken = default)
     {
         var request = new SuggestGroceryItemsRequest(
             SearchText: searchText,
@@ -97,7 +99,7 @@ public class GroceryItemsController : ApiControllerBase
             Take: take);
 
         return await suggestHandler
-            .Handle(request)
+            .Handle(request, cancellationToken)
             .MapAsync(HttpResponder.Respond);
     }
 
@@ -109,12 +111,12 @@ public class GroceryItemsController : ApiControllerBase
     [HttpGet("{id}")]
     [ProducesResponseType(typeof(GetGroceryItemResponse), 200)]
     [ProducesResponseType(typeof(IItemSet<IFailure>), 400)]
-    public async Task<IActionResult> GetAsync(GetGroceryItemHandler getHandler, int id)
+    public async Task<IActionResult> GetAsync(GetGroceryItemHandler getHandler, int id, CancellationToken cancellationToken)
     {
         var request = new GetGroceryItemRequest(id);
 
         return await getHandler
-            .Handle(request)
+            .Handle(request, cancellationToken)
             .MapAsync(HttpResponder.Respond);
     }
 
@@ -126,10 +128,10 @@ public class GroceryItemsController : ApiControllerBase
     [HttpPost]
     [ProducesResponseType(typeof(EntityMessage<int>), 200)]
     [ProducesResponseType(typeof(IItemSet<IFailure>), 400)]
-    public async Task<IActionResult> SaveAsync(SaveGroceryItemHandler saveHandler, SaveGroceryItemRequest request)
+    public async Task<IActionResult> SaveAsync(SaveGroceryItemHandler saveHandler, SaveGroceryItemRequest request, CancellationToken cancellationToken)
     {
         return await saveHandler
-            .Handle(request)
+            .Handle(request, cancellationToken)
             .MapAsync(HttpResponder.Respond);
     }
 
@@ -141,10 +143,10 @@ public class GroceryItemsController : ApiControllerBase
     [HttpPost("inventory")]
     [ProducesResponseType(typeof(EntityMessage<int>), 200)]
     [ProducesResponseType(typeof(IItemSet<IFailure>), 400)]
-    public async Task<IActionResult> SaveInventoryAsync(SaveGroceryItemInventoryHandler saveHandler, SaveGroceryItemInventoryRequest request)
+    public async Task<IActionResult> SaveInventoryAsync(SaveGroceryItemInventoryHandler saveHandler, SaveGroceryItemInventoryRequest request, CancellationToken cancellationToken)
     {
         return await saveHandler
-            .Handle(request)
+            .Handle(request, cancellationToken)
             .MapAsync(HttpResponder.Respond);
     }
 
@@ -156,12 +158,12 @@ public class GroceryItemsController : ApiControllerBase
     [HttpDelete("{id}")]
     [ProducesResponseType(typeof(EntityMessage<int>), 200)]
     [ProducesResponseType(typeof(IItemSet<IFailure>), 400)]
-    public async Task<IActionResult> DeleteAsync(DeleteGroceryItemHandler deleteHandler, int id)
+    public async Task<IActionResult> DeleteAsync(DeleteGroceryItemHandler deleteHandler, int id, CancellationToken cancellationToken)
     {
         var request = new DeleteGroceryItemRequest(id);
 
         return await deleteHandler
-            .Handle(request)
+            .Handle(request, cancellationToken)
             .MapAsync(HttpResponder.Respond);
     }
 
@@ -170,9 +172,10 @@ public class GroceryItemsController : ApiControllerBase
     /// </summary>
     [HttpPost("rebuild-index")]
     [ProducesResponseType(typeof(UserMessage), 200)]
-    public async Task<IActionResult> RebuildAsync(ISearchIndexService searchIndex, CancellationToken cancellationToken)
+    public async Task<IActionResult> RebuildAsync(ISearchIndexService searchIndex)
     {
-        await searchIndex.RebuildAsync(SearchIndex.GroceryItems, cancellationToken);
+        // A rebuild empties the index first, so it runs to completion even if the client disconnects.
+        await searchIndex.RebuildAsync(SearchIndex.GroceryItems, CancellationToken.None);
 
         return HttpResponder.Respond(Result.Ok(new UserMessage("Grocery item index rebuilt.")));
     }

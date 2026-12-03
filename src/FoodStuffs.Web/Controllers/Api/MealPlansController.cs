@@ -26,7 +26,7 @@ public class MealPlansController : ApiControllerBase
     [HttpGet]
     [ProducesResponseType(typeof(IItemSet<ListMealPlansResponse>), 200)]
     [ProducesResponseType(typeof(IItemSet<IFailure>), 400)]
-    public async Task<IActionResult> ListAsync(ListMealPlansHandler listHandler, bool isPagingEnabled = true, int page = 1, int take = 30)
+    public async Task<IActionResult> ListAsync(ListMealPlansHandler listHandler, bool isPagingEnabled = true, int page = 1, int take = 30, CancellationToken cancellationToken = default)
     {
         var request = new ListMealPlansRequest(
             IsPagingEnabled: isPagingEnabled,
@@ -34,7 +34,7 @@ public class MealPlansController : ApiControllerBase
             Take: take);
 
         // Cancel long-running queries
-        using var cts = new CancellationTokenSource()
+        using var cts = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken)
             .Tee(c => c.CancelAfter(5000));
 
         return await listHandler
@@ -50,12 +50,12 @@ public class MealPlansController : ApiControllerBase
     [HttpGet("{id}")]
     [ProducesResponseType(typeof(GetMealPlanResponse), 200)]
     [ProducesResponseType(typeof(IItemSet<IFailure>), 400)]
-    public async Task<IActionResult> GetAsync(GetMealPlanHandler getHandler, int id)
+    public async Task<IActionResult> GetAsync(GetMealPlanHandler getHandler, int id, CancellationToken cancellationToken)
     {
         var request = new GetMealPlanRequest(id);
 
         return await getHandler
-            .Handle(request)
+            .Handle(request, cancellationToken)
             .MapAsync(HttpResponder.Respond);
     }
 
@@ -67,10 +67,10 @@ public class MealPlansController : ApiControllerBase
     [HttpPost]
     [ProducesResponseType(typeof(EntityMessage<int>), 200)]
     [ProducesResponseType(typeof(IItemSet<IFailure>), 400)]
-    public async Task<IActionResult> SaveAsync(SaveMealPlanHandler saveHandler, SaveMealPlanRequest request)
+    public async Task<IActionResult> SaveAsync(SaveMealPlanHandler saveHandler, SaveMealPlanRequest request, CancellationToken cancellationToken)
     {
         return await saveHandler
-            .Handle(request)
+            .Handle(request, cancellationToken)
             .MapAsync(HttpResponder.Respond);
     }
 
@@ -83,12 +83,12 @@ public class MealPlansController : ApiControllerBase
     [HttpPost("{id}/add-recipe/{recipeId}")]
     [ProducesResponseType(typeof(EntityResponse<GetMealPlanResponse>), 200)]
     [ProducesResponseType(typeof(IItemSet<IFailure>), 400)]
-    public async Task<IActionResult> AddRecipeAsync(AddMealPlanRecipeHandler addRecipeHandler, int id, int recipeId)
+    public async Task<IActionResult> AddRecipeAsync(AddMealPlanRecipeHandler addRecipeHandler, int id, int recipeId, CancellationToken cancellationToken)
     {
         var request = new AddMealPlanRecipeRequest(id, recipeId);
 
         return await addRecipeHandler
-            .Handle(request)
+            .Handle(request, cancellationToken)
             .MapAsync(HttpResponder.Respond);
     }
 
@@ -101,12 +101,12 @@ public class MealPlansController : ApiControllerBase
     [HttpPost("{id}/remove-recipe/{recipeId}")]
     [ProducesResponseType(typeof(EntityResponse<GetMealPlanResponse>), 200)]
     [ProducesResponseType(typeof(IItemSet<IFailure>), 400)]
-    public async Task<IActionResult> RemoveRecipeAsync(RemoveMealPlanRecipeHandler removeRecipeHandler, int id, int recipeId)
+    public async Task<IActionResult> RemoveRecipeAsync(RemoveMealPlanRecipeHandler removeRecipeHandler, int id, int recipeId, CancellationToken cancellationToken)
     {
         var request = new RemoveMealPlanRecipeRequest(id, recipeId);
 
         return await removeRecipeHandler
-            .Handle(request)
+            .Handle(request, cancellationToken)
             .MapAsync(HttpResponder.Respond);
     }
 
@@ -118,12 +118,12 @@ public class MealPlansController : ApiControllerBase
     [HttpDelete("{id}")]
     [ProducesResponseType(typeof(EntityMessage<int>), 200)]
     [ProducesResponseType(typeof(IItemSet<IFailure>), 400)]
-    public async Task<IActionResult> DeleteAsync(DeleteMealPlanHandler deleteHandler, int id)
+    public async Task<IActionResult> DeleteAsync(DeleteMealPlanHandler deleteHandler, int id, CancellationToken cancellationToken)
     {
         var request = new DeleteMealPlanRequest(id);
 
         return await deleteHandler
-            .Handle(request)
+            .Handle(request, cancellationToken)
             .MapAsync(HttpResponder.Respond);
     }
 }
