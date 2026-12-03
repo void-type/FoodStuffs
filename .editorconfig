@@ -184,10 +184,6 @@ csharp_preserve_single_line_blocks = true
 [**/Program.cs]
 dotnet_diagnostic.CA1506.severity = none
 
-# The XML docs of API actions become the OpenAPI descriptions. The CancellationToken is bound from the request and isn't part of the API.
-[**/Controllers/Api/*.cs]
-dotnet_diagnostic.CS1573.severity = none
-
 # Generated EF Core migrations aren't analyzed
 [**/Migrations/*.cs]
 generated_code = true

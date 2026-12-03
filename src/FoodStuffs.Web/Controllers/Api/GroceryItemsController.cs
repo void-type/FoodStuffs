@@ -34,6 +34,7 @@ public class GroceryItemsController : ApiControllerBase
     /// <param name="isPagingEnabled">Set false to get all results</param>
     /// <param name="page">The page of results to retrieve</param>
     /// <param name="take">How many items in a page</param>
+    /// <param name="cancellationToken"></param>
     [HttpGet]
     [ProducesResponseType(typeof(SearchGroceryItemsResponse), 200)]
     [ProducesResponseType(typeof(IItemSet<IFailure>), 400)]
@@ -82,6 +83,7 @@ public class GroceryItemsController : ApiControllerBase
     /// <param name="searchText">Search text (case-insensitive)</param>
     /// <param name="isPagingEnabled">Set false to get all results</param>
     /// <param name="take">How many items in a page</param>
+    /// <param name="cancellationToken"></param>
     [HttpGet("suggest")]
     [ProducesResponseType(typeof(IItemSet<SuggestGroceryItemsResultItem>), 200)]
     [ProducesResponseType(typeof(IItemSet<IFailure>), 400)]
@@ -108,6 +110,7 @@ public class GroceryItemsController : ApiControllerBase
     /// </summary>
     /// <param name="getHandler"></param>
     /// <param name="id">The ID of the grocery item to get</param>
+    /// <param name="cancellationToken"></param>
     [HttpGet("{id}")]
     [ProducesResponseType(typeof(GetGroceryItemResponse), 200)]
     [ProducesResponseType(typeof(IItemSet<IFailure>), 400)]
@@ -125,6 +128,7 @@ public class GroceryItemsController : ApiControllerBase
     /// </summary>
     /// <param name="saveHandler"></param>
     /// <param name="request">The grocery item to save</param>
+    /// <param name="cancellationToken"></param>
     [HttpPost]
     [ProducesResponseType(typeof(EntityMessage<int>), 200)]
     [ProducesResponseType(typeof(IItemSet<IFailure>), 400)]
@@ -140,6 +144,7 @@ public class GroceryItemsController : ApiControllerBase
     /// </summary>
     /// <param name="saveHandler"></param>
     /// <param name="request">The grocery item to save</param>
+    /// <param name="cancellationToken"></param>
     [HttpPost("inventory")]
     [ProducesResponseType(typeof(EntityMessage<int>), 200)]
     [ProducesResponseType(typeof(IItemSet<IFailure>), 400)]
@@ -155,6 +160,7 @@ public class GroceryItemsController : ApiControllerBase
     /// </summary>
     /// <param name="deleteHandler"></param>
     /// <param name="id">The ID of the grocery item</param>
+    /// <param name="cancellationToken"></param>
     [HttpDelete("{id}")]
     [ProducesResponseType(typeof(EntityMessage<int>), 200)]
     [ProducesResponseType(typeof(IItemSet<IFailure>), 400)]

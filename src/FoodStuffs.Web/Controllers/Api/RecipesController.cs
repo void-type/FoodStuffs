@@ -33,6 +33,7 @@ public class RecipesController : ApiControllerBase
     /// <param name="isPagingEnabled">Set false to get all results</param>
     /// <param name="page">The page of results to retrieve</param>
     /// <param name="take">How many items in a page</param>
+    /// <param name="cancellationToken"></param>
     [HttpGet]
     [ProducesResponseType(typeof(SearchRecipesResponse), 200)]
     [ProducesResponseType(typeof(IItemSet<IFailure>), 400)]
@@ -77,6 +78,7 @@ public class RecipesController : ApiControllerBase
     /// <param name="searchText">Search text (case-insensitive)</param>
     /// <param name="isPagingEnabled">Set false to get all results</param>
     /// <param name="take">How many items in a page</param>
+    /// <param name="cancellationToken"></param>
     [HttpGet("suggest")]
     [ProducesResponseType(typeof(IItemSet<SuggestRecipesResultItem>), 200)]
     [ProducesResponseType(typeof(IItemSet<IFailure>), 400)]
@@ -103,6 +105,7 @@ public class RecipesController : ApiControllerBase
     /// </summary>
     /// <param name="getHandler"></param>
     /// <param name="id">The ID of the recipe to get</param>
+    /// <param name="cancellationToken"></param>
     [HttpGet("{id}")]
     [ProducesResponseType(typeof(GetRecipeResponse), 200)]
     [ProducesResponseType(typeof(IItemSet<IFailure>), 400)]
@@ -120,6 +123,7 @@ public class RecipesController : ApiControllerBase
     /// </summary>
     /// <param name="saveHandler"></param>
     /// <param name="request">The recipe to save</param>
+    /// <param name="cancellationToken"></param>
     [HttpPost]
     [ProducesResponseType(typeof(EntityResponse<GetRecipeResponse>), 200)]
     [ProducesResponseType(typeof(IItemSet<IFailure>), 400)]
@@ -135,6 +139,7 @@ public class RecipesController : ApiControllerBase
     /// </summary>
     /// <param name="deleteHandler"></param>
     /// <param name="id">The ID of the recipe</param>
+    /// <param name="cancellationToken"></param>
     [HttpDelete("{id}")]
     [ProducesResponseType(typeof(EntityMessage<int>), 200)]
     [ProducesResponseType(typeof(IItemSet<IFailure>), 400)]
@@ -154,6 +159,7 @@ public class RecipesController : ApiControllerBase
     /// <param name="isPagingEnabled">Set false to get all results</param>
     /// <param name="page">The page of results to retrieve</param>
     /// <param name="take">How many items in a page</param>
+    /// <param name="cancellationToken"></param>
     [HttpGet("deleted")]
     [ProducesResponseType(typeof(ListDeletedRecipesResponse), 200)]
     [ProducesResponseType(typeof(IItemSet<IFailure>), 400)]
@@ -173,6 +179,7 @@ public class RecipesController : ApiControllerBase
     /// Permanently delete every recipe in the recycle bin.
     /// </summary>
     /// <param name="emptyHandler"></param>
+    /// <param name="cancellationToken"></param>
     [HttpDelete("deleted")]
     [ProducesResponseType(typeof(UserMessage), 200)]
     [ProducesResponseType(typeof(IItemSet<IFailure>), 400)]
@@ -188,6 +195,7 @@ public class RecipesController : ApiControllerBase
     /// </summary>
     /// <param name="restoreHandler"></param>
     /// <param name="id">The ID of the recipe</param>
+    /// <param name="cancellationToken"></param>
     [HttpPost("{id}/restore")]
     [ProducesResponseType(typeof(EntityMessage<int>), 200)]
     [ProducesResponseType(typeof(IItemSet<IFailure>), 400)]
@@ -205,6 +213,7 @@ public class RecipesController : ApiControllerBase
     /// </summary>
     /// <param name="deleteHandler"></param>
     /// <param name="id">The ID of the recipe</param>
+    /// <param name="cancellationToken"></param>
     [HttpDelete("{id}/permanent")]
     [ProducesResponseType(typeof(EntityMessage<int>), 200)]
     [ProducesResponseType(typeof(IItemSet<IFailure>), 400)]

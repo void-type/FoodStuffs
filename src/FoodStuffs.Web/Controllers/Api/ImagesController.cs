@@ -21,6 +21,7 @@ public class ImagesController : ApiControllerBase
     /// </summary>
     /// <param name="getHandler"></param>
     /// <param name="name">The name of the image to download</param>
+    /// <param name="cancellationToken"></param>
     [HttpGet("{name}")]
     [ProducesResponseType(typeof(FileContentResult), 200)]
     [ProducesResponseType(typeof(IItemSet<IFailure>), 400)]
@@ -42,6 +43,7 @@ public class ImagesController : ApiControllerBase
     /// <param name="saveHandler"></param>
     /// <param name="recipeId">The ID of the recipe of which the image belongs to</param>
     /// <param name="file">The file to upload</param>
+    /// <param name="cancellationToken"></param>
     [HttpPost]
     [ProducesResponseType(typeof(EntityMessage<string>), 200)]
     [ProducesResponseType(typeof(IItemSet<IFailure>), 400)]
@@ -63,6 +65,7 @@ public class ImagesController : ApiControllerBase
     /// </summary>
     /// <param name="deleteHandler"></param>
     /// <param name="name">The name of the image to delete</param>
+    /// <param name="cancellationToken"></param>
     [HttpDelete("{name}")]
     [ProducesResponseType(typeof(EntityMessage<string>), 200)]
     [ProducesResponseType(typeof(IItemSet<IFailure>), 400)]
@@ -80,6 +83,7 @@ public class ImagesController : ApiControllerBase
     /// </summary>
     /// <param name="pinHandler"></param>
     /// <param name="name">The name of the image to pin</param>
+    /// <param name="cancellationToken"></param>
     [HttpPost("pin/{name}")]
     [ProducesResponseType(typeof(EntityMessage<string>), 200)]
     [ProducesResponseType(typeof(IItemSet<IFailure>), 400)]

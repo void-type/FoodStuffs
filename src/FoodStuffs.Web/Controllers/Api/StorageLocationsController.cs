@@ -26,6 +26,7 @@ public class StorageLocationsController : ApiControllerBase
     /// <param name="isPagingEnabled">Set false to get all results</param>
     /// <param name="page">The page of results to retrieve</param>
     /// <param name="take">How many items in a page</param>
+    /// <param name="cancellationToken"></param>
     [HttpGet]
     [ProducesResponseType(typeof(IItemSet<ListStorageLocationsResponse>), 200)]
     [ProducesResponseType(typeof(IItemSet<IFailure>), 400)]
@@ -54,6 +55,7 @@ public class StorageLocationsController : ApiControllerBase
     /// </summary>
     /// <param name="getHandler"></param>
     /// <param name="id">The ID of the storage location to get</param>
+    /// <param name="cancellationToken"></param>
     [HttpGet("{id}")]
     [ProducesResponseType(typeof(GetStorageLocationResponse), 200)]
     [ProducesResponseType(typeof(IItemSet<IFailure>), 400)]
@@ -71,6 +73,7 @@ public class StorageLocationsController : ApiControllerBase
     /// </summary>
     /// <param name="saveHandler"></param>
     /// <param name="request">The storage location to save</param>
+    /// <param name="cancellationToken"></param>
     [HttpPost]
     [ProducesResponseType(typeof(EntityMessage<int>), 200)]
     [ProducesResponseType(typeof(IItemSet<IFailure>), 400)]
@@ -86,6 +89,7 @@ public class StorageLocationsController : ApiControllerBase
     /// </summary>
     /// <param name="deleteHandler"></param>
     /// <param name="id">The ID of the storage location</param>
+    /// <param name="cancellationToken"></param>
     [HttpDelete("{id}")]
     [ProducesResponseType(typeof(EntityMessage<int>), 200)]
     [ProducesResponseType(typeof(IItemSet<IFailure>), 400)]
