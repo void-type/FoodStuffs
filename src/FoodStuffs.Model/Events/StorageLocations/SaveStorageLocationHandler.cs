@@ -65,7 +65,7 @@ public class SaveStorageLocationHandler(FoodStuffsContext data, SaveStorageLocat
             await data.StorageLocations.AddAsync(storageLocationToEdit, cancellationToken);
         }
 
-        await data.SaveChangesAsync(cancellationToken);
+        await data.SaveChangesAsync(CancellationToken.None);
 
         relatedGroceryItemIds.UnionWith(storageLocationToEdit.GroceryItems.Select(gi => gi.Id));
 

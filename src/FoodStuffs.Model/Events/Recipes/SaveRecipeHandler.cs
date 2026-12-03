@@ -65,9 +65,9 @@ public class SaveRecipeHandler(FoodStuffsContext data, SaveRecipeRequestValidato
             await data.Recipes.AddAsync(recipeToEdit, cancellationToken);
         }
 
-        await data.SaveChangesAsync(cancellationToken);
+        await data.SaveChangesAsync(CancellationToken.None);
 
-        await searchIndex.UpdateAsync(SearchIndex.Recipes, recipeToEdit.Id, cancellationToken);
+        await searchIndex.UpdateAsync(SearchIndex.Recipes, recipeToEdit.Id, CancellationToken.None);
 
         relatedGroceryItemIds.UnionWith(recipeToEdit.GroceryItemRelations.Select(x => x.GroceryItemId));
 

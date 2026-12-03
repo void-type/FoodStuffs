@@ -75,11 +75,11 @@ public class SaveGroceryItemHandler(FoodStuffsContext data, SaveGroceryItemReque
             await data.GroceryItems.AddAsync(groceryItemToEdit, cancellationToken);
         }
 
-        await data.SaveChangesAsync(cancellationToken);
+        await data.SaveChangesAsync(CancellationToken.None);
 
         relatedRecipeIds.UnionWith(groceryItemToEdit.Recipes.Select(r => r.Id));
 
-        await UpdateSearchIndexAsync(groceryItemToEdit.Id, relatedRecipeIds, cancellationToken);
+        await UpdateSearchIndexAsync(groceryItemToEdit.Id, relatedRecipeIds, CancellationToken.None);
 
         return Ok(EntityMessage.Create($"Grocery item {(maybeGroceryItem.HasValue ? "updated" : "added")}.", groceryItemToEdit.Id));
     }

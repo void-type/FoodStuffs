@@ -65,7 +65,7 @@ public class SaveGroceryStoreHandler(FoodStuffsContext data, SaveGroceryStoreReq
             await data.GroceryStores.AddAsync(groceryStoreToEdit, cancellationToken);
         }
 
-        await data.SaveChangesAsync(cancellationToken);
+        await data.SaveChangesAsync(CancellationToken.None);
 
         relatedGroceryItemIds.UnionWith(groceryStoreToEdit.GroceryItems.Select(gi => gi.Id));
 

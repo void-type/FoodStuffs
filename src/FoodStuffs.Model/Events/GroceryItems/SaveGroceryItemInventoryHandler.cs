@@ -43,9 +43,9 @@ public class SaveGroceryItemInventoryHandler(FoodStuffsContext data, SaveGrocery
 
         data.GroceryItems.Update(groceryItemToEdit);
 
-        await data.SaveChangesAsync(cancellationToken);
+        await data.SaveChangesAsync(CancellationToken.None);
 
-        await searchIndex.UpdateAsync(SearchIndex.GroceryItems, groceryItemToEdit.Id, cancellationToken);
+        await searchIndex.UpdateAsync(SearchIndex.GroceryItems, groceryItemToEdit.Id, CancellationToken.None);
 
         return Ok(EntityMessage.Create($"Grocery item {(maybeGroceryItem.HasValue ? "updated" : "added")}.", groceryItemToEdit.Id));
     }
