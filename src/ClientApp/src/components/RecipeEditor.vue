@@ -13,6 +13,7 @@ import useSaveShortcut from '@/composables/useSaveShortcut';
 import ApiHelper from '@/models/ApiHelper';
 import { trimAndTitleCase } from '@/models/FormatHelper';
 import { getCurrentMealPlanFromStorage } from '@/models/MealPlanStoreHelper';
+import ProblemDetailsHelper from '@/models/ProblemDetailsHelper';
 import RecipeGroceryItemWorking from '@/models/RecipeGroceryItemWorking';
 import RecipeWorking from '@/models/RecipeWorking';
 import RouterHelper from '@/models/RouterHelper';
@@ -139,11 +140,24 @@ async function createGroceryItem(name: string) {
     const response = error as HttpResponse<unknown, unknown>;
     const failureSet = response.error as IItemSetOfIFailure;
 
-    // Add sub-type prefix to uiHandle
+    // Add sub-type prefix to uiHandle so the messages mark the grocery item inputs, not the recipe's.
     if (typeof failureSet !== 'undefined' && failureSet !== null) {
       failureSet.items?.forEach((failure) => {
         failure.uiHandle = `groceryItems-${failure.uiHandle}`;
       });
+    }
+
+    if (response.status === 400 && ProblemDetailsHelper.isProblemDetails(response.error)) {
+      messageStore.setValidationErrorMessages(
+        ProblemDetailsHelper.toFailures(response.error).map((failure) => {
+          if (!failure.uiHandle) {
+            return failure;
+          }
+
+          return { ...failure, uiHandle: `groceryItems-${failure.uiHandle}` };
+        }),
+      );
+      return null;
     }
 
     messageStore.setApiFailureMessages(response);

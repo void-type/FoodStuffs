@@ -1,6 +1,7 @@
-import type { IFailure, IItemSetOfIFailure } from '@/api/data-contracts';
+import type { IFailure } from '@/api/data-contracts';
 import type { HttpResponse } from '@/api/http-client';
 import { defineStore } from 'pinia';
+import ProblemDetailsHelper from '@/models/ProblemDetailsHelper';
 
 const DEFAULT_TIMEOUT = 5;
 
@@ -59,17 +60,17 @@ export default defineStore('message', {
       } else if (response.status === 404) {
         this.setErrorMessage('Server responded with endpoint not found.');
       } else if (response.status >= 500) {
-        const userMessage = response.error as IFailure;
-        this.setErrorMessage(userMessage.message || '');
+        // An unhandled exception is a ProblemDetails. A proxy or an empty body gives no usable error.
+        this.setErrorMessage(ProblemDetailsHelper.toServerErrorMessage(response.error));
+      } else if (ProblemDetailsHelper.isFailureSet(response.error)) {
+        this.setValidationErrorMessages(response.error.items || []);
+      } else if (ProblemDetailsHelper.isProblemDetails(response.error)) {
+        // The request couldn't be bound or validated before it reached a domain handler.
+        this.setValidationErrorMessages(ProblemDetailsHelper.toFailures(response.error));
       } else {
-        const failureSet = response.error as IItemSetOfIFailure;
-        if (typeof failureSet !== 'undefined' && failureSet !== null) {
-          this.setValidationErrorMessages(failureSet.items || []);
-        } else {
-          this.setErrorMessage(
-            'Something went wrong. Try refreshing your browser or contact the administrator.',
-          );
-        }
+        this.setErrorMessage(
+          'Something went wrong. Try refreshing your browser or contact the administrator.',
+        );
       }
     },
 
