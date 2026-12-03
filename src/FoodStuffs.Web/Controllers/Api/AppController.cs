@@ -19,7 +19,7 @@ public class AppController : ApiControllerBase
     /// </summary>
     [HttpGet("info")]
     [ProducesResponseType(typeof(GetWebClientInfo.WebClientInfo), 200)]
-    public async Task<IActionResult> GetInfoAsync([FromServices] GetWebClientInfo.Pipeline getPipeline)
+    public async Task<IActionResult> GetInfoAsync(GetWebClientInfo.Pipeline getPipeline)
     {
         return await getPipeline
             .Handle(new GetWebClientInfo.Request())
@@ -48,7 +48,7 @@ public class AppController : ApiControllerBase
     /// </summary>
     [HttpPost("rebuild-indexes")]
     [ProducesResponseType(typeof(UserMessage), 200)]
-    public async Task<IActionResult> RebuildIndexesAsync([FromServices] ISearchIndexService searchIndex, CancellationToken cancellationToken)
+    public async Task<IActionResult> RebuildIndexesAsync(ISearchIndexService searchIndex, CancellationToken cancellationToken)
     {
         await searchIndex.RebuildAsync(SearchIndex.Recipes, cancellationToken);
         await searchIndex.RebuildAsync(SearchIndex.GroceryItems, cancellationToken);

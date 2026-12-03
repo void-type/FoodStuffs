@@ -29,7 +29,7 @@ public class StorageLocationsController : ApiControllerBase
     [HttpGet]
     [ProducesResponseType(typeof(IItemSet<ListStorageLocationsResponse>), 200)]
     [ProducesResponseType(typeof(IItemSet<IFailure>), 400)]
-    public async Task<IActionResult> ListAsync([FromServices] ListStorageLocationsHandler listHandler, string? name = null, bool? isUnused = null, string? sortBy = null, bool sortDescending = false, bool isPagingEnabled = true, int page = 1, int take = 30)
+    public async Task<IActionResult> ListAsync(ListStorageLocationsHandler listHandler, string? name = null, bool? isUnused = null, string? sortBy = null, bool sortDescending = false, bool isPagingEnabled = true, int page = 1, int take = 30)
     {
         var request = new ListStorageLocationsRequest(
             NameSearch: name,
@@ -57,7 +57,7 @@ public class StorageLocationsController : ApiControllerBase
     [HttpGet("{id}")]
     [ProducesResponseType(typeof(GetStorageLocationResponse), 200)]
     [ProducesResponseType(typeof(IItemSet<IFailure>), 400)]
-    public async Task<IActionResult> GetAsync([FromServices] GetStorageLocationHandler getHandler, int id)
+    public async Task<IActionResult> GetAsync(GetStorageLocationHandler getHandler, int id)
     {
         var request = new GetStorageLocationRequest(id);
 
@@ -74,7 +74,7 @@ public class StorageLocationsController : ApiControllerBase
     [HttpPost]
     [ProducesResponseType(typeof(EntityMessage<int>), 200)]
     [ProducesResponseType(typeof(IItemSet<IFailure>), 400)]
-    public async Task<IActionResult> SaveAsync([FromServices] SaveStorageLocationHandler saveHandler, [FromBody] SaveStorageLocationRequest request)
+    public async Task<IActionResult> SaveAsync(SaveStorageLocationHandler saveHandler, SaveStorageLocationRequest request)
     {
         return await saveHandler
             .Handle(request)
@@ -89,7 +89,7 @@ public class StorageLocationsController : ApiControllerBase
     [HttpDelete("{id}")]
     [ProducesResponseType(typeof(EntityMessage<int>), 200)]
     [ProducesResponseType(typeof(IItemSet<IFailure>), 400)]
-    public async Task<IActionResult> DeleteAsync([FromServices] DeleteStorageLocationHandler deleteHandler, int id)
+    public async Task<IActionResult> DeleteAsync(DeleteStorageLocationHandler deleteHandler, int id)
     {
         var request = new DeleteStorageLocationRequest(id);
 

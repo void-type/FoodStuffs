@@ -19,7 +19,7 @@ public class HomeAssistantController : ApiControllerBase
     /// <param name="settings"></param>
     [HttpGet("is-enabled")]
     [ProducesResponseType(typeof(bool), 200)]
-    public IActionResult IsEnabled([FromServices] HomeAssistantSettings settings)
+    public IActionResult IsEnabled(HomeAssistantSettings settings)
     {
         return HttpResponder.Respond(Result.Ok(settings.Enabled));
     }
@@ -31,7 +31,7 @@ public class HomeAssistantController : ApiControllerBase
     [HttpGet("reminder-thaw-meat-state")]
     [ProducesResponseType(typeof(bool), 200)]
     [ProducesResponseType(typeof(IItemSet<IFailure>), 400)]
-    public async Task<IActionResult> GetReminderThawMeatStateAsync([FromServices] HomeAssistantClient homeAssistantClient)
+    public async Task<IActionResult> GetReminderThawMeatStateAsync(HomeAssistantClient homeAssistantClient)
     {
         var result = await homeAssistantClient.GetReminderThawMeatStateAsync();
         return HttpResponder.Respond(result);
@@ -45,7 +45,7 @@ public class HomeAssistantController : ApiControllerBase
     [HttpPost("set-reminder-thaw-meat")]
     [ProducesResponseType(200)]
     [ProducesResponseType(typeof(IItemSet<IFailure>), 400)]
-    public async Task<IActionResult> SetReminderThawMeatAsync([FromServices] HomeAssistantClient homeAssistantClient, bool state)
+    public async Task<IActionResult> SetReminderThawMeatAsync(HomeAssistantClient homeAssistantClient, bool state)
     {
         var result = await homeAssistantClient.SetReminderThawMeatAsync(state);
         return HttpResponder.Respond(result);
