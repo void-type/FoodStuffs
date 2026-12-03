@@ -58,7 +58,7 @@ try
     // Infrastructure
     services.AddControllers();
     services.AddSpaSecurityServices(env);
-    services.AddProblemDetails();
+    services.AddApiProblemDetails();
     services.AddSwagger(env);
 
     // Authorization
