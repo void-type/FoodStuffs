@@ -13,7 +13,7 @@ namespace FoodStuffs.Web.Controllers.Api;
 /// Manage grocery stores.
 /// </summary>
 [Route(ApiRoutes.BasePath + "/grocery-stores")]
-public class GroceryStoresController : ControllerBase
+public class GroceryStoresController : ApiControllerBase
 {
     /// <summary>
     /// List grocery stores. All parameters are optional and some have defaults.

@@ -14,7 +14,7 @@ namespace FoodStuffs.Web.Controllers.Api;
 /// Manage recipe images.
 /// </summary>
 [Route(ApiRoutes.BasePath + "/images")]
-public class ImagesController : ControllerBase
+public class ImagesController : ApiControllerBase
 {
     /// <summary>
     /// Get an image.

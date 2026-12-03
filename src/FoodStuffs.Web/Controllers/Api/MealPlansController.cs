@@ -14,7 +14,7 @@ namespace FoodStuffs.Web.Controllers.Api;
 /// Manage meal plans.
 /// </summary>
 [Route(ApiRoutes.BasePath + "/meal-plans")]
-public class MealPlansController : ControllerBase
+public class MealPlansController : ApiControllerBase
 {
     /// <summary>
     /// List meal plans. All parameters are optional and some have defaults.

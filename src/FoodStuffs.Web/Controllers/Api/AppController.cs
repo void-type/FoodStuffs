@@ -12,7 +12,7 @@ namespace FoodStuffs.Web.Controllers.Api;
 /// Application metadata.
 /// </summary>
 [Route(ApiRoutes.BasePath + "/app")]
-public class AppController : ControllerBase
+public class AppController : ApiControllerBase
 {
     /// <summary>
     /// Get information to bootstrap the SPA client like application name and user data.
