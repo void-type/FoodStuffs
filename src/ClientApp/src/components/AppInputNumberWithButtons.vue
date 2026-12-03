@@ -28,6 +28,12 @@ const props = defineProps({
     required: false,
     default: Number.MAX_SAFE_INTEGER,
   },
+  // For an input whose error isn't keyed by its id.
+  invalid: {
+    type: Boolean,
+    required: false,
+    default: false,
+  },
 });
 
 const model = defineModel({
@@ -72,7 +78,7 @@ function changeInventory(amount: number) {
         type="number"
         min="0"
         class="form-control" :class="{
-          'is-invalid': messageStore.isFieldInError(id),
+          'is-invalid': invalid || messageStore.isFieldInError(id),
         }"
       >
       <button
@@ -106,7 +112,7 @@ function changeInventory(amount: number) {
         type="number"
         min="0"
         class="form-control" :class="{
-          'is-invalid': messageStore.isFieldInError(id),
+          'is-invalid': invalid || messageStore.isFieldInError(id),
         }"
       >
       <button

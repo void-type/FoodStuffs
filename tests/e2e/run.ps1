@@ -22,7 +22,7 @@
 #>
 [CmdletBinding()]
 param(
-  [ValidateSet('all', 'guard', 'images', 'shortcut', 'tags')]
+  [ValidateSet('all', 'guard', 'images', 'shortcut', 'tags', 'lists', 'fields')]
   [string] $Suite = 'all',
   [string] $BaseUrl = 'https://localhost:5001',
   [string] $Only = '',
@@ -34,6 +34,8 @@ $suites = [ordered]@{
   images   = 'recipe-images.js'
   shortcut = 'save-shortcut.js'
   tags     = 'tag-editor.js'
+  lists    = 'list-pages.js'
+  fields   = 'field-errors.js'
 }
 
 if (-not (Get-Command playwright-cli -ErrorAction SilentlyContinue)) {

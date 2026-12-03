@@ -623,11 +623,11 @@ onMounted(async () => {
       </div>
       <div class="grid mt-3">
         <div class="g-col-12 g-col-md-6">
-          <label for="nameSearch" class="form-label">Name</label>
+          <label for="mealPlanName" class="form-label">Name</label>
           <input
             id="mealPlanName"
             v-model="workingName"
-            class="form-control"
+            class="form-control" :class="{ 'is-invalid': messageStore.isFieldInError('name') }"
             @keydown.stop.prevent.enter="() => onSaveMealPlan()"
           >
         </div>

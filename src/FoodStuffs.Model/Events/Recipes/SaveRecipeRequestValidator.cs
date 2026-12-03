@@ -11,10 +11,11 @@ public class SaveRecipeRequestValidator : RuleValidatorAbstract<SaveRecipeReques
         CreateRule(new Failure("Name is required.", "name"))
             .InvalidWhen(entity => string.IsNullOrWhiteSpace(entity.Name));
 
-        CreateRule(new Failure("Grocery items quantity is required.", "groceryItems"))
+        // The failures name the first grocery item in error so the editor can highlight it. The UI handle is groceryItems-{id}-quantity.
+        CreateRule(entity => new Failure("Grocery items quantity is required.", QuantityHandle(entity.GroceryItems?.Find(i => i.Quantity is null))))
             .InvalidWhen(entity => entity.GroceryItems?.Exists(i => i.Quantity is null) ?? false);
 
-        CreateRule(new Failure("Grocery items quantity must be 1 or greater.", "groceryItems"))
+        CreateRule(entity => new Failure("Grocery items quantity must be 1 or greater.", QuantityHandle(entity.GroceryItems?.Find(i => i.Quantity <= 0))))
             .InvalidWhen(entity => entity.GroceryItems?.Exists(i => i.Quantity <= 0) ?? false);
 
         CreateRule(new Failure("Side count is required.", "mealPlanningSidesCount"))
@@ -31,5 +32,10 @@ public class SaveRecipeRequestValidator : RuleValidatorAbstract<SaveRecipeReques
 
         CreateRule(new Failure("Category names can't be longer than 450 characters.", "categories"))
             .InvalidWhen(entity => entity.Categories?.Exists(x => x.Length > 450) ?? false);
+    }
+
+    private static string QuantityHandle(SaveRecipeRequestGroceryItem? item)
+    {
+        return $"groceryItems-{item?.Id}-quantity";
     }
 }
