@@ -12,7 +12,7 @@ namespace FoodStuffs.Web.Controllers.Api;
 /// <summary>
 /// Manage storage locations.
 /// </summary>
-[Route(ApiRouteAttribute.BasePath + "/storage-locations")]
+[Route(ApiRoutes.BasePath + "/storage-locations")]
 public class StorageLocationsController : ControllerBase
 {
     /// <summary>

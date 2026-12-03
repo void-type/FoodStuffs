@@ -58,7 +58,7 @@ try
     // Infrastructure
     services.AddControllers();
     services.AddSpaSecurityServices(env);
-    services.AddApiExceptionFilter();
+    services.AddProblemDetails();
     services.AddSwagger(env);
 
     // Authorization
@@ -147,7 +147,9 @@ try
     app.UseSerilogRequestLogging();
     app.UseCurrentUserLogging();
     app.UseSwaggerAndUi();
-    app.MapHealthEndpoint();
+    // Details are shown to everyone until the app has authentication. Then restrict them to signed-in users:
+    // includeDetails: context => context.User.Identity?.IsAuthenticated == true
+    app.MapHealthEndpoint(includeDetails: _ => true);
     app.UseSpaEndpoints();
 
     Log.Information("Starting host.");

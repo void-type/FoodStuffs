@@ -12,7 +12,7 @@ namespace FoodStuffs.Web.Controllers.Api;
 /// <summary>
 /// Manage grocery aisles.
 /// </summary>
-[Route(ApiRouteAttribute.BasePath + "/grocery-aisles")]
+[Route(ApiRoutes.BasePath + "/grocery-aisles")]
 public class GroceryAislesController : ControllerBase
 {
     /// <summary>

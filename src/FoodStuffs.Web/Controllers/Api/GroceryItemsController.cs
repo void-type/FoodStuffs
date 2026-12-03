@@ -14,7 +14,7 @@ namespace FoodStuffs.Web.Controllers.Api;
 /// <summary>
 /// Manage grocery items.
 /// </summary>
-[Route(ApiRouteAttribute.BasePath + "/grocery-items")]
+[Route(ApiRoutes.BasePath + "/grocery-items")]
 public class GroceryItemsController : ControllerBase
 {
     /// <summary>

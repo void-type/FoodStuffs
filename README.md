@@ -85,6 +85,6 @@ docker build
 
 ## Health Check
 
-`GET /health` returns 200 when healthy and 503 when unhealthy. The JSON body lists each check (database connectivity and readable Lucene indexes) with its description and any error message, so an external monitor can alert on it and relay the details.
+`GET /health` returns 200 when healthy and 503 when unhealthy. The JSON body lists each check (database connectivity and readable Lucene indexes). The description and any error message of each check are included, so an external monitor can alert on it and relay the details. VoidCore 18 hides them by default; `MapHealthEndpoint(includeDetails: ...)` in `Program.cs` turns them on for everyone until the app has authentication. Then restrict them to signed-in users.
 
 The error messages can include server names, so only expose this endpoint to trusted monitors.
