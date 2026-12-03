@@ -23,6 +23,7 @@ public sealed class SqliteFoodStuffsContext : FoodStuffsContext
         _connection = connection;
     }
 
+    /// <param name="name">The name of the shared in-memory database.</param>
     /// <param name="auditInterceptor">Share one instance across contexts so EF can reuse its internal service provider.</param>
     /// <param name="softDeleteInterceptor">Share one instance across contexts so EF can reuse its internal service provider.</param>
     public static SqliteFoodStuffsContext Create(string name, AuditableSaveChangesInterceptor auditInterceptor, SoftDeletableSaveChangesInterceptor softDeleteInterceptor)
