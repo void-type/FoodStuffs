@@ -2,7 +2,6 @@
 import type {
   EntityMessageOfInteger,
   GetCategoryResponse,
-  IItemSetOfIFailure,
 } from '@/api/data-contracts';
 import type { HttpResponse } from '@/api/http-client';
 import type { ModalParameters } from '@/models/ModalParameters';
@@ -72,7 +71,7 @@ const { navigateWithoutPrompt } = useUnsavedChangesGuard(isDirty);
 useSaveShortcut(onSaveClick);
 
 async function onSaveClick() {
-  async function onPostSave(response: HttpResponse<EntityMessageOfInteger, IItemSetOfIFailure>) {
+  async function onPostSave(response: HttpResponse<EntityMessageOfInteger, unknown>) {
     if (response.data.message) {
       messageStore.setSuccessMessage(response.data.message);
     }

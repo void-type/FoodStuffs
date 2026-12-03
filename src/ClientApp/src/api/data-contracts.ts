@@ -7,6 +7,26 @@
  * ---------------------------------------------------------------
  */
 
+export type ValidationProblemDetails = HttpValidationProblemDetails & {
+  errors?: Record<string, string[]>;
+  [key: string]: any;
+};
+
+export type HttpValidationProblemDetails = ProblemDetails & {
+  errors?: Record<string, string[]>;
+  [key: string]: any;
+};
+
+export interface ProblemDetails {
+  type?: string | null;
+  title?: string | null;
+  /** @format int32 */
+  status?: number | null;
+  detail?: string | null;
+  instance?: string | null;
+  [key: string]: any;
+}
+
 /** Information for bootstrapping a web client. */
 export interface WebClientInfo {
   /** The value of the header antiforgery token */
@@ -41,44 +61,6 @@ export interface AppVersion {
 export interface UserMessage {
   /** The UI-friendly message. */
   message?: string;
-}
-
-/** A set of items. Can optionally by a page of a full set. */
-export interface IItemSetOfListCategoriesResponse {
-  /**
-   * The count of items in this set.
-   * @format int32
-   */
-  count?: number;
-  /** The items in this set. */
-  items?: ListCategoriesResponse[];
-  /** When true, this is a page of a full set. */
-  isPagingEnabled?: boolean;
-  /**
-   * If paging is enabled, this represents the page number in the total set.
-   * @format int32
-   */
-  page?: number;
-  /**
-   * If paging is enabled, the requested number of results per page.
-   * @format int32
-   */
-  take?: number;
-  /**
-   * The count of all the items in the total set. If paging is enabled, the total number of results in all pages.
-   * @format int32
-   */
-  totalCount?: number;
-}
-
-export interface ListCategoriesResponse {
-  /** @format int32 */
-  id?: number;
-  name?: string;
-  color?: string;
-  showOnCards?: boolean;
-  /** @format int32 */
-  recipeCount?: number;
 }
 
 /** A set of items. Can optionally by a page of a full set. */
@@ -117,6 +99,44 @@ export interface IFailure {
   uiHandle?: string | null;
   /** A A code name or identifier for the error for programmatic error discrimination. */
   code?: string | null;
+}
+
+/** A set of items. Can optionally by a page of a full set. */
+export interface IItemSetOfListCategoriesResponse {
+  /**
+   * The count of items in this set.
+   * @format int32
+   */
+  count?: number;
+  /** The items in this set. */
+  items?: ListCategoriesResponse[];
+  /** When true, this is a page of a full set. */
+  isPagingEnabled?: boolean;
+  /**
+   * If paging is enabled, this represents the page number in the total set.
+   * @format int32
+   */
+  page?: number;
+  /**
+   * If paging is enabled, the requested number of results per page.
+   * @format int32
+   */
+  take?: number;
+  /**
+   * The count of all the items in the total set. If paging is enabled, the total number of results in all pages.
+   * @format int32
+   */
+  totalCount?: number;
+}
+
+export interface ListCategoriesResponse {
+  /** @format int32 */
+  id?: number;
+  name?: string;
+  color?: string;
+  showOnCards?: boolean;
+  /** @format int32 */
+  recipeCount?: number;
 }
 
 export interface GetCategoryResponse {

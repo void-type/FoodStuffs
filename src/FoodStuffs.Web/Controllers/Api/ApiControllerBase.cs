@@ -7,6 +7,8 @@ namespace FoodStuffs.Web.Controllers.Api;
 /// bound, and is what gives an unhandled exception in a controller its problem+json body in VoidCore 18.
 /// </summary>
 [ApiController]
+[ProducesResponseType(typeof(ValidationProblemDetails), StatusCodes.Status400BadRequest, "application/problem+json")]
+[ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status500InternalServerError, "application/problem+json")]
 public abstract class ApiControllerBase : ControllerBase
 {
 }
