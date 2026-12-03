@@ -23,6 +23,7 @@ public class MealPlansController : ApiControllerBase
     /// <param name="isPagingEnabled">Set false to get all results</param>
     /// <param name="page">The page of results to retrieve</param>
     /// <param name="take">How many items in a page</param>
+    /// <param name="cancellationToken"></param>
     [HttpGet]
     [ProducesResponseType(typeof(IItemSet<ListMealPlansResponse>), 200)]
     [ProducesResponseType(typeof(IItemSet<IFailure>), 400)]
@@ -47,6 +48,7 @@ public class MealPlansController : ApiControllerBase
     /// </summary>
     /// <param name="getHandler"></param>
     /// <param name="id">The ID of the meal plan to get</param>
+    /// <param name="cancellationToken"></param>
     [HttpGet("{id}")]
     [ProducesResponseType(typeof(GetMealPlanResponse), 200)]
     [ProducesResponseType(typeof(IItemSet<IFailure>), 400)]
@@ -64,6 +66,7 @@ public class MealPlansController : ApiControllerBase
     /// </summary>
     /// <param name="saveHandler"></param>
     /// <param name="request">The meal plan to save</param>
+    /// <param name="cancellationToken"></param>
     [HttpPost]
     [ProducesResponseType(typeof(EntityMessage<int>), 200)]
     [ProducesResponseType(typeof(IItemSet<IFailure>), 400)]
@@ -80,6 +83,7 @@ public class MealPlansController : ApiControllerBase
     /// <param name="addRecipeHandler"></param>
     /// <param name="id">The ID of the meal plan</param>
     /// <param name="recipeId">The ID of the recipe to add</param>
+    /// <param name="cancellationToken"></param>
     [HttpPost("{id}/add-recipe/{recipeId}")]
     [ProducesResponseType(typeof(EntityResponse<GetMealPlanResponse>), 200)]
     [ProducesResponseType(typeof(IItemSet<IFailure>), 400)]
@@ -98,6 +102,7 @@ public class MealPlansController : ApiControllerBase
     /// <param name="removeRecipeHandler"></param>
     /// <param name="id">The ID of the meal plan</param>
     /// <param name="recipeId">The ID of the recipe to remove</param>
+    /// <param name="cancellationToken"></param>
     [HttpPost("{id}/remove-recipe/{recipeId}")]
     [ProducesResponseType(typeof(EntityResponse<GetMealPlanResponse>), 200)]
     [ProducesResponseType(typeof(IItemSet<IFailure>), 400)]
@@ -115,6 +120,7 @@ public class MealPlansController : ApiControllerBase
     /// </summary>
     /// <param name="deleteHandler"></param>
     /// <param name="id">The ID of the meal plan</param>
+    /// <param name="cancellationToken"></param>
     [HttpDelete("{id}")]
     [ProducesResponseType(typeof(EntityMessage<int>), 200)]
     [ProducesResponseType(typeof(IItemSet<IFailure>), 400)]
