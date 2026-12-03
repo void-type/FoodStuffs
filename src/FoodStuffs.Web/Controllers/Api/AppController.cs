@@ -19,10 +19,10 @@ public class AppController : ApiControllerBase
     /// </summary>
     [HttpGet("info")]
     [ProducesResponseType(typeof(GetWebClientInfo.WebClientInfo), 200)]
-    public async Task<IActionResult> GetInfoAsync(GetWebClientInfo.Pipeline getPipeline)
+    public async Task<IActionResult> GetInfoAsync(GetWebClientInfo.Pipeline getPipeline, CancellationToken cancellationToken)
     {
         return await getPipeline
-            .Handle(new GetWebClientInfo.Request())
+            .Handle(new GetWebClientInfo.Request(), cancellationToken)
             .MapAsync(HttpResponder.Respond);
     }
 
@@ -48,10 +48,11 @@ public class AppController : ApiControllerBase
     /// </summary>
     [HttpPost("rebuild-indexes")]
     [ProducesResponseType(typeof(UserMessage), 200)]
-    public async Task<IActionResult> RebuildIndexesAsync(ISearchIndexService searchIndex, CancellationToken cancellationToken)
+    public async Task<IActionResult> RebuildIndexesAsync(ISearchIndexService searchIndex)
     {
-        await searchIndex.RebuildAsync(SearchIndex.Recipes, cancellationToken);
-        await searchIndex.RebuildAsync(SearchIndex.GroceryItems, cancellationToken);
+        // A rebuild empties the index first, so it runs to completion even if the client disconnects.
+        await searchIndex.RebuildAsync(SearchIndex.Recipes, CancellationToken.None);
+        await searchIndex.RebuildAsync(SearchIndex.GroceryItems, CancellationToken.None);
 
         return HttpResponder.Respond(Result.Ok(new UserMessage("Search indexes rebuilt.")));
     }

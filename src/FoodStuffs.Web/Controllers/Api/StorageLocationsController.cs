@@ -29,7 +29,7 @@ public class StorageLocationsController : ApiControllerBase
     [HttpGet]
     [ProducesResponseType(typeof(IItemSet<ListStorageLocationsResponse>), 200)]
     [ProducesResponseType(typeof(IItemSet<IFailure>), 400)]
-    public async Task<IActionResult> ListAsync(ListStorageLocationsHandler listHandler, string? name = null, bool? isUnused = null, string? sortBy = null, bool sortDescending = false, bool isPagingEnabled = true, int page = 1, int take = 30)
+    public async Task<IActionResult> ListAsync(ListStorageLocationsHandler listHandler, string? name = null, bool? isUnused = null, string? sortBy = null, bool sortDescending = false, bool isPagingEnabled = true, int page = 1, int take = 30, CancellationToken cancellationToken = default)
     {
         var request = new ListStorageLocationsRequest(
             NameSearch: name,
@@ -41,7 +41,7 @@ public class StorageLocationsController : ApiControllerBase
             Take: take);
 
         // Cancel long-running queries
-        using var cts = new CancellationTokenSource()
+        using var cts = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken)
             .Tee(c => c.CancelAfter(5000));
 
         return await listHandler
@@ -57,12 +57,12 @@ public class StorageLocationsController : ApiControllerBase
     [HttpGet("{id}")]
     [ProducesResponseType(typeof(GetStorageLocationResponse), 200)]
     [ProducesResponseType(typeof(IItemSet<IFailure>), 400)]
-    public async Task<IActionResult> GetAsync(GetStorageLocationHandler getHandler, int id)
+    public async Task<IActionResult> GetAsync(GetStorageLocationHandler getHandler, int id, CancellationToken cancellationToken)
     {
         var request = new GetStorageLocationRequest(id);
 
         return await getHandler
-            .Handle(request)
+            .Handle(request, cancellationToken)
             .MapAsync(HttpResponder.Respond);
     }
 
@@ -74,10 +74,10 @@ public class StorageLocationsController : ApiControllerBase
     [HttpPost]
     [ProducesResponseType(typeof(EntityMessage<int>), 200)]
     [ProducesResponseType(typeof(IItemSet<IFailure>), 400)]
-    public async Task<IActionResult> SaveAsync(SaveStorageLocationHandler saveHandler, SaveStorageLocationRequest request)
+    public async Task<IActionResult> SaveAsync(SaveStorageLocationHandler saveHandler, SaveStorageLocationRequest request, CancellationToken cancellationToken)
     {
         return await saveHandler
-            .Handle(request)
+            .Handle(request, cancellationToken)
             .MapAsync(HttpResponder.Respond);
     }
 
@@ -89,12 +89,12 @@ public class StorageLocationsController : ApiControllerBase
     [HttpDelete("{id}")]
     [ProducesResponseType(typeof(EntityMessage<int>), 200)]
     [ProducesResponseType(typeof(IItemSet<IFailure>), 400)]
-    public async Task<IActionResult> DeleteAsync(DeleteStorageLocationHandler deleteHandler, int id)
+    public async Task<IActionResult> DeleteAsync(DeleteStorageLocationHandler deleteHandler, int id, CancellationToken cancellationToken)
     {
         var request = new DeleteStorageLocationRequest(id);
 
         return await deleteHandler
-            .Handle(request)
+            .Handle(request, cancellationToken)
             .MapAsync(HttpResponder.Respond);
     }
 }
