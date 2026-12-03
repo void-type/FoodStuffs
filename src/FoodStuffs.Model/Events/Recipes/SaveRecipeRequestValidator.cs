@@ -11,12 +11,12 @@ public class SaveRecipeRequestValidator : RuleValidatorAbstract<SaveRecipeReques
         CreateRule(new Failure("Name is required.", "name"))
             .InvalidWhen(entity => string.IsNullOrWhiteSpace(entity.Name));
 
-        // The failures name the first grocery item in error so the editor can highlight it. The UI handle is groceryItems-{id}-quantity.
-        CreateRule(entity => new Failure("Grocery items quantity is required.", QuantityHandle(entity.GroceryItems?.Find(i => i.Quantity is null))))
-            .InvalidWhen(entity => entity.GroceryItems?.Exists(i => i.Quantity is null) ?? false);
+        // One failure for every grocery item in error, so the editor can mark each row. The UI handle is groceryItems-{id}-quantity.
+        CreateRuleForEach(entity => entity.GroceryItems, item => new Failure("Grocery items quantity is required.", QuantityHandle(item)))
+            .InvalidWhen(item => item.Quantity is null);
 
-        CreateRule(entity => new Failure("Grocery items quantity must be 1 or greater.", QuantityHandle(entity.GroceryItems?.Find(i => i.Quantity <= 0))))
-            .InvalidWhen(entity => entity.GroceryItems?.Exists(i => i.Quantity <= 0) ?? false);
+        CreateRuleForEach(entity => entity.GroceryItems, item => new Failure("Grocery items quantity must be 1 or greater.", QuantityHandle(item)))
+            .InvalidWhen(item => item.Quantity <= 0);
 
         CreateRule(new Failure("Side count is required.", "mealPlanningSidesCount"))
             .InvalidWhen(entity => entity.MealPlanningSidesCount is null);
@@ -34,8 +34,8 @@ public class SaveRecipeRequestValidator : RuleValidatorAbstract<SaveRecipeReques
             .InvalidWhen(entity => entity.Categories?.Exists(x => x.Length > 450) ?? false);
     }
 
-    private static string QuantityHandle(SaveRecipeRequestGroceryItem? item)
+    private static string QuantityHandle(SaveRecipeRequestGroceryItem item)
     {
-        return $"groceryItems-{item?.Id}-quantity";
+        return $"groceryItems-{item.Id}-quantity";
     }
 }

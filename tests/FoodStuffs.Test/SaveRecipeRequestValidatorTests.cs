@@ -128,14 +128,14 @@ public class SaveRecipeRequestValidatorTests
         {
             new(7, 1, 1),
             new(8, null, 2),
+            new(9, null, 3),
         };
         var recipe = new SaveRecipeRequest(0, "null", "null", string.Empty, 10, 10, false, 2, groceryItems, []);
         var validator = new SaveRecipeRequestValidator();
         var result = validator.Validate(recipe);
 
         Assert.True(result.IsFailed);
-        Assert.Contains(result.Failures, x => x.UiHandle == "groceryItems-8-quantity");
-        Assert.DoesNotContain(result.Failures, x => x.UiHandle == "groceryItems-7-quantity");
+        Assert.Equal(["groceryItems-8-quantity", "groceryItems-9-quantity"], result.Failures.Select(x => x.UiHandle));
     }
 
     [Theory]
@@ -147,14 +147,14 @@ public class SaveRecipeRequestValidatorTests
         {
             new(7, 1, 1),
             new(8, quantity, 2),
+            new(9, quantity, 3),
         };
         var recipe = new SaveRecipeRequest(0, "null", "null", string.Empty, 10, 10, false, 2, groceryItems, []);
         var validator = new SaveRecipeRequestValidator();
         var result = validator.Validate(recipe);
 
         Assert.True(result.IsFailed);
-        Assert.Contains(result.Failures, x => x.UiHandle == "groceryItems-8-quantity");
-        Assert.DoesNotContain(result.Failures, x => x.UiHandle == "groceryItems-7-quantity");
+        Assert.Equal(["groceryItems-8-quantity", "groceryItems-9-quantity"], result.Failures.Select(x => x.UiHandle));
     }
 
     [Theory]
