@@ -26,9 +26,9 @@ public class AddCategoryToAllRecipesHandler(FoodStuffsContext data, ISearchIndex
 
                 recipesToAdd.ForEach(r => r.Categories.Add(c));
 
-                await data.SaveChangesAsync(cancellationToken);
+                await data.SaveChangesAsync(CancellationToken.None);
 
-                await searchIndex.RebuildAsync(SearchIndex.Recipes, cancellationToken);
+                await searchIndex.RebuildAsync(SearchIndex.Recipes, CancellationToken.None);
             })
             .SelectAsync(r => EntityMessage.Create("Category added to all recipes.", r.Id));
     }

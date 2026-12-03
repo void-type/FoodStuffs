@@ -31,9 +31,9 @@ public class DeleteRecipeHandler(FoodStuffsContext data, ISearchIndexService sea
 
                 r.IsDeleted = true;
 
-                await data.SaveChangesAsync(cancellationToken);
+                await data.SaveChangesAsync(CancellationToken.None);
 
-                await searchIndex.RemoveAsync(SearchIndex.Recipes, r.Id, cancellationToken);
+                await searchIndex.RemoveAsync(SearchIndex.Recipes, r.Id, CancellationToken.None);
 
                 searchIndex.EnqueueUpdate(SearchIndex.GroceryItems, groceryItemIds);
             })

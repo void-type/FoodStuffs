@@ -65,7 +65,7 @@ public class SaveCategoryHandler(FoodStuffsContext data, SaveCategoryRequestVali
             await data.Categories.AddAsync(categoryToEdit, cancellationToken);
         }
 
-        await data.SaveChangesAsync(cancellationToken);
+        await data.SaveChangesAsync(CancellationToken.None);
 
         relatedRecipeIds.UnionWith(categoryToEdit.Recipes.Select(r => r.Id));
 

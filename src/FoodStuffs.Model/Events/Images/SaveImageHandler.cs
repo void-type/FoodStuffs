@@ -56,9 +56,9 @@ public class SaveImageHandler(FoodStuffsContext data, ILogger<SaveImageHandler> 
 
         recipeResult.Value.Images.Add(image);
 
-        await data.SaveChangesAsync(cancellationToken);
+        await data.SaveChangesAsync(CancellationToken.None);
 
-        await searchIndex.UpdateAsync(SearchIndex.Recipes, recipeResult.Value.Id, cancellationToken);
+        await searchIndex.UpdateAsync(SearchIndex.Recipes, recipeResult.Value.Id, CancellationToken.None);
 
         return Ok(EntityMessage.Create("Image uploaded.", image.FileName));
     }
@@ -72,7 +72,7 @@ public class SaveImageHandler(FoodStuffsContext data, ILogger<SaveImageHandler> 
 
             return Result.Ok(compressedFileContent.ToArray());
         }
-        catch (Exception ex)
+        catch (Exception ex) when (ex is not OperationCanceledException)
         {
             ImageLogMessages.CompressionFailed(logger, ex);
             return Result.Fail<byte[]>(new Failure("There was an error while processing your image.", "upload-file"));

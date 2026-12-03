@@ -26,9 +26,9 @@ public class DeleteImageHandler(FoodStuffsContext data, ISearchIndexService sear
 
                 data.Remove(i);
 
-                await data.SaveChangesAsync(cancellationToken);
+                await data.SaveChangesAsync(CancellationToken.None);
 
-                await searchIndex.UpdateAsync(SearchIndex.Recipes, i.RecipeId, cancellationToken);
+                await searchIndex.UpdateAsync(SearchIndex.Recipes, i.RecipeId, CancellationToken.None);
             })
             .SelectAsync(_ => EntityMessage.Create("Image deleted.", request.Name));
     }

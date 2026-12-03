@@ -48,9 +48,9 @@ public class RestoreRecipeHandler(FoodStuffsContext data, ISearchIndexService se
 
         recipe.IsDeleted = false;
 
-        await data.SaveChangesAsync(cancellationToken);
+        await data.SaveChangesAsync(CancellationToken.None);
 
-        await searchIndex.UpdateAsync(SearchIndex.Recipes, recipe.Id, cancellationToken);
+        await searchIndex.UpdateAsync(SearchIndex.Recipes, recipe.Id, CancellationToken.None);
 
         searchIndex.EnqueueUpdate(SearchIndex.GroceryItems, recipe.GroceryItemRelations.Select(gr => gr.GroceryItemId));
 

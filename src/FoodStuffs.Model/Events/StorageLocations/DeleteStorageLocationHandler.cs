@@ -21,7 +21,7 @@ public class DeleteStorageLocationHandler(FoodStuffsContext data, ISearchIndexSe
             {
                 data.StorageLocations.Remove(c);
 
-                await data.SaveChangesAsync(cancellationToken);
+                await data.SaveChangesAsync(CancellationToken.None);
 
                 searchIndex.EnqueueUpdate(SearchIndex.GroceryItems, c.GroceryItems.Select(gi => gi.Id));
             })

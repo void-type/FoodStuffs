@@ -21,9 +21,9 @@ public class PinImageHandler(FoodStuffsContext data, ISearchIndexService searchI
             {
                 i.Recipe.PinnedImageId = i.Id;
 
-                await data.SaveChangesAsync(cancellationToken);
+                await data.SaveChangesAsync(CancellationToken.None);
 
-                await searchIndex.UpdateAsync(SearchIndex.Recipes, i.Recipe.Id, cancellationToken);
+                await searchIndex.UpdateAsync(SearchIndex.Recipes, i.Recipe.Id, CancellationToken.None);
             })
             .SelectAsync(_ => EntityMessage.Create("Image pinned.", request.Name));
     }

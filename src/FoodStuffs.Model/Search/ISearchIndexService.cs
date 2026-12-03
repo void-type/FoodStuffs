@@ -2,6 +2,9 @@
 
 public interface ISearchIndexService
 {
+    // The database and the index are updated separately, so a cancelled request can't be allowed to stop between them. Handlers
+    // pass CancellationToken.None to the index methods (and SaveChangesAsync) once a change is being committed. Rebuilds empty the
+    // index first, so they also run to completion.
     /// <summary>
     /// Query and update entity in the index.
     /// </summary>

@@ -23,7 +23,7 @@ public class DeleteGroceryAisleHandler(FoodStuffsContext data, ISearchIndexServi
 
                 data.GroceryAisles.Remove(c);
 
-                await data.SaveChangesAsync(cancellationToken);
+                await data.SaveChangesAsync(CancellationToken.None);
 
                 searchIndex.EnqueueUpdate(SearchIndex.GroceryItems, groceryItemIds);
             })

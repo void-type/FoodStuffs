@@ -23,7 +23,7 @@ public class DeleteCategoryHandler(FoodStuffsContext data, ISearchIndexService s
 
                 data.Categories.Remove(c);
 
-                await data.SaveChangesAsync(cancellationToken);
+                await data.SaveChangesAsync(CancellationToken.None);
 
                 searchIndex.EnqueueUpdate(SearchIndex.Recipes, recipeIds);
             })

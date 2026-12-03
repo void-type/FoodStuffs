@@ -23,11 +23,11 @@ public class DeleteGroceryItemHandler(FoodStuffsContext data, ISearchIndexServic
 
                 data.GroceryItems.Remove(si);
 
-                await data.SaveChangesAsync(cancellationToken);
+                await data.SaveChangesAsync(CancellationToken.None);
 
                 searchIndex.EnqueueUpdate(SearchIndex.Recipes, recipeIds);
 
-                await searchIndex.RemoveAsync(SearchIndex.GroceryItems, si.Id, cancellationToken);
+                await searchIndex.RemoveAsync(SearchIndex.GroceryItems, si.Id, CancellationToken.None);
             })
             .SelectAsync(r => EntityMessage.Create("Grocery item deleted.", r.Id));
     }
