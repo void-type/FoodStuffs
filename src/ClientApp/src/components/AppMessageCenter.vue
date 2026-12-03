@@ -9,6 +9,8 @@ const { messages } = storeToRefs(messageStore);
 const { clearMessage } = messageStore;
 
 interface DisplayedMessage {
+  // Stable while the alert is shown, even when the first member of a group clears. A changing key would replay the transition.
+  key: string;
   message: Message;
   // Every stored message the displayed one stands for.
   members: Message[];
@@ -34,6 +36,7 @@ const displayedMessages = computed(() => {
     }
 
     const entry = {
+      key: groupKey ?? `id-${message.id}`,
       message,
       members: [message],
     };
@@ -61,28 +64,28 @@ async function onAction(message: Message) {
   <div id="message-center" class="sticky-bottom d-print-none">
     <transition-group v-if="messages.length > 0" name="list" class="alert-wrapper" tag="div" appear>
       <div
-        v-for="{ message, members } in displayedMessages"
-        :key="message.id"
+        v-for="entry in displayedMessages"
+        :key="entry.key"
         class="alert alert-dismissible" :class="{
-          'alert-danger': message.isError,
-          'alert-success': !message.isError,
+          'alert-danger': entry.message.isError,
+          'alert-success': !entry.message.isError,
         }"
       >
-        {{ message.text }}
-        <span v-if="members.length > 1" class="badge rounded-pill text-bg-secondary ms-1">×{{ members.length }}</span>
+        {{ entry.message.text }}
+        <span v-if="entry.members.length > 1" class="badge rounded-pill text-bg-secondary ms-1">×{{ entry.members.length }}</span>
         <button
-          v-if="message.action"
+          v-if="entry.message.action"
           type="button"
           class="btn btn-link text-body-emphasis fw-semibold p-0 ms-2 align-baseline"
-          @click="onAction(message)"
+          @click="onAction(entry.message)"
         >
-          {{ message.action.label }}
+          {{ entry.message.action.label }}
         </button>
         <button
           type="button"
           class="btn-close"
           aria-label="Close message"
-          @click="onClose({ message, members })"
+          @click="onClose(entry)"
         />
       </div>
     </transition-group>
