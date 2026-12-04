@@ -1,5 +1,5 @@
-import type { IFailure } from '@/api/data-contracts';
 import type { HttpResponse } from '@/api/http-client';
+import type { ApiFailure } from '@/models/ProblemDetailsHelper';
 import { defineStore } from 'pinia';
 import ProblemDetailsHelper from '@/models/ProblemDetailsHelper';
 
@@ -62,10 +62,8 @@ export default defineStore('message', {
       } else if (response.status >= 500) {
         // An unhandled exception is a ProblemDetails. A proxy or an empty body gives no usable error.
         this.setErrorMessage(ProblemDetailsHelper.toServerErrorMessage(response.error));
-      } else if (ProblemDetailsHelper.isFailureSet(response.error)) {
-        this.setValidationErrorMessages(response.error.items || []);
       } else if (ProblemDetailsHelper.isProblemDetails(response.error)) {
-        // The request couldn't be bound or validated before it reached a domain handler.
+        // A domain failure or a request that couldn't be bound or validated: the errors map fields to messages.
         this.setValidationErrorMessages(ProblemDetailsHelper.toFailures(response.error));
       } else {
         this.setErrorMessage(
@@ -135,7 +133,7 @@ export default defineStore('message', {
       });
     },
 
-    setValidationErrorMessages(failures: IFailure[]) {
+    setValidationErrorMessages(failures: ApiFailure[]) {
       failures.forEach((x) => {
         this.pushMessage({
           text: x.message || '',

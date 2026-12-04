@@ -2,7 +2,6 @@
 import type { PropType } from 'vue';
 import type {
   GetRecipeResponse,
-  IItemSetOfIFailure,
   ListCategoriesResponse,
   SearchGroceryItemsResultItem,
 } from '@/api/data-contracts';
@@ -138,15 +137,8 @@ async function createGroceryItem(name: string) {
     return response.data.id;
   } catch (error) {
     const response = error as HttpResponse<unknown, unknown>;
-    const failureSet = response.error as IItemSetOfIFailure;
 
     // Add sub-type prefix to uiHandle so the messages mark the grocery item inputs, not the recipe's.
-    if (typeof failureSet !== 'undefined' && failureSet !== null) {
-      failureSet.items?.forEach((failure) => {
-        failure.uiHandle = `groceryItems-${failure.uiHandle}`;
-      });
-    }
-
     if (response.status === 400 && ProblemDetailsHelper.isProblemDetails(response.error)) {
       messageStore.setValidationErrorMessages(
         ProblemDetailsHelper.toFailures(response.error).map((failure) => {

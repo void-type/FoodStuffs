@@ -127,7 +127,7 @@ async (page) => {
 
     // A failed upload must clear the uploading indicator.
     await page.route('**/api/images**', r => (r.request().method() === 'POST'
-      ? r.fulfill({ status: 400, contentType: 'application/json', body: '{"items":[{"message":"stub failure","uiHandle":"upload"}],"count":1,"isPagingEnabled":false,"page":1,"take":1,"totalCount":1}' })
+      ? r.fulfill({ status: 400, contentType: 'application/problem+json', body: JSON.stringify({ status: 400, title: 'One or more validation errors occurred.', errors: { upload: ['stub failure'] } }) })
       : r.continue()));
     await page.setInputFiles('#upload-file', await file('e.png', '#00ffff'));
     await page.waitForTimeout(1500);
@@ -157,6 +157,33 @@ async (page) => {
     const emptyText = await failUpload({ status: 500, contentType: 'text/plain', body: '' });
     check('500 without a body shows a generic message', /server encountered an error/i.test(emptyText) && !/JSON/i.test(emptyText), emptyText.trim());
     await expectState('failed uploads add nothing', { count: 2, uploading: false });
+
+    // Real error responses from the server (nothing is saved). An API error always has a ProblemDetails body.
+    const realResponse = (path, init, withToken = false) => page.evaluate(async ([p, i, tok]) => {
+      const headers = { ...(i.headers || {}) };
+      if (tok) {
+        const info = await fetch('/api/app/info').then(r => r.json());
+        headers[info.antiforgeryTokenHeaderName || 'X-Csrf-Token'] = info.antiforgeryToken;
+      }
+      const response = await fetch(p, { ...i, headers });
+      const body = await response.json().catch(() => null);
+      return { status: response.status, type: response.headers.get('content-type') || '', body };
+    }, [path, init, withToken]);
+
+    const unknown = await realResponse('/api/e2e-no-such-route', {});
+    check('unknown api route: 404 problem details', unknown.status === 404 && unknown.type.includes('application/problem+json') && !!unknown.body?.title && !!unknown.body?.traceId, `${unknown.status} ${unknown.type}`);
+
+    const noToken = await realResponse('/api/categories', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' });
+    check('post without the antiforgery token: 400 that names the token', noToken.status === 400 && noToken.type.includes('application/problem+json') && /security token/i.test(noToken.body?.title || ''), `${noToken.status} ${noToken.body?.title}`);
+
+    const notMultipart = await realResponse('/api/images?recipeId=1', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' }, true);
+    check('upload without multipart: reaches the action, not a 404', notMultipart.status === 400 && notMultipart.type.includes('application/problem+json'), `${notMultipart.status} ${notMultipart.type}`);
+
+    const domainFailure = await realResponse('/api/categories', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id: 0, name: '', showOnCards: true, color: '' }) }, true);
+    check('domain failure: 400 problem details with errors by field', domainFailure.status === 400 && domainFailure.type.includes('application/problem+json') && Array.isArray(domainFailure.body?.errors?.name), `${domainFailure.status} ${JSON.stringify(domainFailure.body?.errors || {})}`);
+
+    const badJson = await realResponse('/api/categories', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{bad' }, true);
+    check('unreadable body: the error key is the empty key', badJson.status === 400 && JSON.stringify(Object.keys(badJson.body?.errors || {})) === '[""]', `${badJson.status} ${JSON.stringify(badJson.body?.errors || {})}`);
 
     await page.click(nav);
     await page.waitForURL('**/meal-plans');
