@@ -5,7 +5,6 @@ using VoidCore.AspNet.ClientApp;
 using VoidCore.AspNet.Routing;
 using VoidCore.Model.Functional;
 using VoidCore.Model.Guards;
-using VoidCore.Model.Responses.Collections;
 using VoidCore.Model.Responses.Messages;
 
 namespace FoodStuffs.Web.Controllers.Api;
@@ -24,7 +23,6 @@ public class ImagesController : ApiControllerBase
     /// <param name="cancellationToken"></param>
     [HttpGet("{name}")]
     [ProducesResponseType(typeof(FileContentResult), 200)]
-    [ProducesResponseType(typeof(IItemSet<IFailure>), 400)]
     public async Task<IActionResult> GetAsync(GetImageHandler getHandler, string name, CancellationToken cancellationToken)
     {
         var request = new GetImageRequest(name);
@@ -46,7 +44,6 @@ public class ImagesController : ApiControllerBase
     /// <param name="cancellationToken"></param>
     [HttpPost]
     [ProducesResponseType(typeof(EntityMessage<string>), 200)]
-    [ProducesResponseType(typeof(IItemSet<IFailure>), 400)]
     public async Task<IActionResult> UploadAsync(SaveImageHandler saveHandler, int recipeId, IFormFile file, CancellationToken cancellationToken)
     {
         await using var fileStream = file
@@ -68,7 +65,6 @@ public class ImagesController : ApiControllerBase
     /// <param name="cancellationToken"></param>
     [HttpDelete("{name}")]
     [ProducesResponseType(typeof(EntityMessage<string>), 200)]
-    [ProducesResponseType(typeof(IItemSet<IFailure>), 400)]
     public async Task<IActionResult> DeleteAsync(DeleteImageHandler deleteHandler, string name, CancellationToken cancellationToken)
     {
         var request = new DeleteImageRequest(name);
@@ -86,7 +82,6 @@ public class ImagesController : ApiControllerBase
     /// <param name="cancellationToken"></param>
     [HttpPost("pin/{name}")]
     [ProducesResponseType(typeof(EntityMessage<string>), 200)]
-    [ProducesResponseType(typeof(IItemSet<IFailure>), 400)]
     public async Task<IActionResult> PinAsync(PinImageHandler pinHandler, string name, CancellationToken cancellationToken)
     {
         var request = new PinImageRequest(name);

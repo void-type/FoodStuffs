@@ -36,7 +36,6 @@ public class GroceryItemsController : ApiControllerBase
     /// <param name="cancellationToken"></param>
     [HttpGet]
     [ProducesResponseType(typeof(SearchGroceryItemsResponse), 200)]
-    [ProducesResponseType(typeof(IItemSet<IFailure>), 400)]
     // [ApiController] infers an array as the body, so the array parameters keep [FromQuery].
     public async Task<IActionResult> SearchAsync(
         SearchGroceryItemsHandler searchHandler,
@@ -83,7 +82,6 @@ public class GroceryItemsController : ApiControllerBase
     /// <param name="cancellationToken"></param>
     [HttpGet("suggest")]
     [ProducesResponseType(typeof(IItemSet<SuggestGroceryItemsResultItem>), 200)]
-    [ProducesResponseType(typeof(IItemSet<IFailure>), 400)]
     public async Task<IActionResult> SuggestAsync(
         SuggestGroceryItemsHandler suggestHandler,
         string? searchText = null,
@@ -110,7 +108,6 @@ public class GroceryItemsController : ApiControllerBase
     /// <param name="cancellationToken"></param>
     [HttpGet("{id}")]
     [ProducesResponseType(typeof(GetGroceryItemResponse), 200)]
-    [ProducesResponseType(typeof(IItemSet<IFailure>), 400)]
     public async Task<IActionResult> GetAsync(GetGroceryItemHandler getHandler, int id, CancellationToken cancellationToken)
     {
         var request = new GetGroceryItemRequest(id);
@@ -128,7 +125,6 @@ public class GroceryItemsController : ApiControllerBase
     /// <param name="cancellationToken"></param>
     [HttpPost]
     [ProducesResponseType(typeof(EntityMessage<int>), 200)]
-    [ProducesResponseType(typeof(IItemSet<IFailure>), 400)]
     public async Task<IActionResult> SaveAsync(SaveGroceryItemHandler saveHandler, SaveGroceryItemRequest request, CancellationToken cancellationToken)
     {
         return await saveHandler
@@ -144,7 +140,6 @@ public class GroceryItemsController : ApiControllerBase
     /// <param name="cancellationToken"></param>
     [HttpPost("inventory")]
     [ProducesResponseType(typeof(EntityMessage<int>), 200)]
-    [ProducesResponseType(typeof(IItemSet<IFailure>), 400)]
     public async Task<IActionResult> SaveInventoryAsync(SaveGroceryItemInventoryHandler saveHandler, SaveGroceryItemInventoryRequest request, CancellationToken cancellationToken)
     {
         return await saveHandler
@@ -160,7 +155,6 @@ public class GroceryItemsController : ApiControllerBase
     /// <param name="cancellationToken"></param>
     [HttpDelete("{id}")]
     [ProducesResponseType(typeof(EntityMessage<int>), 200)]
-    [ProducesResponseType(typeof(IItemSet<IFailure>), 400)]
     public async Task<IActionResult> DeleteAsync(DeleteGroceryItemHandler deleteHandler, int id, CancellationToken cancellationToken)
     {
         var request = new DeleteGroceryItemRequest(id);
