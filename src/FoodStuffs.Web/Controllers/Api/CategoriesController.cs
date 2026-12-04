@@ -29,7 +29,6 @@ public class CategoriesController : ApiControllerBase
     /// <param name="cancellationToken"></param>
     [HttpGet]
     [ProducesResponseType(typeof(IItemSet<ListCategoriesResponse>), 200)]
-    [ProducesResponseType(typeof(IItemSet<IFailure>), 400)]
     public async Task<IActionResult> ListAsync(ListCategoriesHandler listHandler, string? name = null, bool? isUnused = null, string? sortBy = null, bool sortDescending = false, bool isPagingEnabled = true, int page = 1, int take = 30, CancellationToken cancellationToken = default)
     {
         var request = new ListCategoriesRequest(
@@ -58,7 +57,6 @@ public class CategoriesController : ApiControllerBase
     /// <param name="cancellationToken"></param>
     [HttpGet("{id}")]
     [ProducesResponseType(typeof(GetCategoryResponse), 200)]
-    [ProducesResponseType(typeof(IItemSet<IFailure>), 400)]
     public async Task<IActionResult> GetAsync(GetCategoryHandler getHandler, int id, CancellationToken cancellationToken)
     {
         var request = new GetCategoryRequest(id);
@@ -76,7 +74,6 @@ public class CategoriesController : ApiControllerBase
     /// <param name="cancellationToken"></param>
     [HttpPost]
     [ProducesResponseType(typeof(EntityMessage<int>), 200)]
-    [ProducesResponseType(typeof(IItemSet<IFailure>), 400)]
     public async Task<IActionResult> SaveAsync(SaveCategoryHandler saveHandler, SaveCategoryRequest request, CancellationToken cancellationToken)
     {
         return await saveHandler
@@ -92,7 +89,6 @@ public class CategoriesController : ApiControllerBase
     /// <param name="cancellationToken"></param>
     [HttpDelete("{id}")]
     [ProducesResponseType(typeof(EntityMessage<int>), 200)]
-    [ProducesResponseType(typeof(IItemSet<IFailure>), 400)]
     public async Task<IActionResult> DeleteAsync(DeleteCategoryHandler deleteHandler, int id, CancellationToken cancellationToken)
     {
         var request = new DeleteCategoryRequest(id);
@@ -110,7 +106,6 @@ public class CategoriesController : ApiControllerBase
     /// <param name="cancellationToken"></param>
     [HttpPost("add-to-all-recipes")]
     [ProducesResponseType(typeof(EntityMessage<int>), 200)]
-    [ProducesResponseType(typeof(IItemSet<IFailure>), 400)]
     public async Task<IActionResult> AddToAllRecipesAsync(AddCategoryToAllRecipesHandler saveHandler, AddCategoryToAllRecipesRequest request, CancellationToken cancellationToken)
     {
         return await saveHandler

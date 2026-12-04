@@ -29,7 +29,6 @@ public class StorageLocationsController : ApiControllerBase
     /// <param name="cancellationToken"></param>
     [HttpGet]
     [ProducesResponseType(typeof(IItemSet<ListStorageLocationsResponse>), 200)]
-    [ProducesResponseType(typeof(IItemSet<IFailure>), 400)]
     public async Task<IActionResult> ListAsync(ListStorageLocationsHandler listHandler, string? name = null, bool? isUnused = null, string? sortBy = null, bool sortDescending = false, bool isPagingEnabled = true, int page = 1, int take = 30, CancellationToken cancellationToken = default)
     {
         var request = new ListStorageLocationsRequest(
@@ -58,7 +57,6 @@ public class StorageLocationsController : ApiControllerBase
     /// <param name="cancellationToken"></param>
     [HttpGet("{id}")]
     [ProducesResponseType(typeof(GetStorageLocationResponse), 200)]
-    [ProducesResponseType(typeof(IItemSet<IFailure>), 400)]
     public async Task<IActionResult> GetAsync(GetStorageLocationHandler getHandler, int id, CancellationToken cancellationToken)
     {
         var request = new GetStorageLocationRequest(id);
@@ -76,7 +74,6 @@ public class StorageLocationsController : ApiControllerBase
     /// <param name="cancellationToken"></param>
     [HttpPost]
     [ProducesResponseType(typeof(EntityMessage<int>), 200)]
-    [ProducesResponseType(typeof(IItemSet<IFailure>), 400)]
     public async Task<IActionResult> SaveAsync(SaveStorageLocationHandler saveHandler, SaveStorageLocationRequest request, CancellationToken cancellationToken)
     {
         return await saveHandler
@@ -92,7 +89,6 @@ public class StorageLocationsController : ApiControllerBase
     /// <param name="cancellationToken"></param>
     [HttpDelete("{id}")]
     [ProducesResponseType(typeof(EntityMessage<int>), 200)]
-    [ProducesResponseType(typeof(IItemSet<IFailure>), 400)]
     public async Task<IActionResult> DeleteAsync(DeleteStorageLocationHandler deleteHandler, int id, CancellationToken cancellationToken)
     {
         var request = new DeleteStorageLocationRequest(id);

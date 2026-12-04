@@ -3,7 +3,6 @@ using Microsoft.AspNetCore.Mvc;
 using VoidCore.AspNet.ClientApp;
 using VoidCore.AspNet.Routing;
 using VoidCore.Model.Functional;
-using VoidCore.Model.Responses.Collections;
 
 namespace FoodStuffs.Web.Controllers.Api;
 
@@ -30,7 +29,6 @@ public class HomeAssistantController : ApiControllerBase
     /// <param name="homeAssistantClient"></param>
     [HttpGet("reminder-thaw-meat-state")]
     [ProducesResponseType(typeof(bool), 200)]
-    [ProducesResponseType(typeof(IItemSet<IFailure>), 400)]
     public async Task<IActionResult> GetReminderThawMeatStateAsync(HomeAssistantClient homeAssistantClient)
     {
         var result = await homeAssistantClient.GetReminderThawMeatStateAsync();
@@ -44,7 +42,6 @@ public class HomeAssistantController : ApiControllerBase
     /// <param name="state">The desired state of the "Remind to Thaw Meat" input boolean.</param>
     [HttpPost("set-reminder-thaw-meat")]
     [ProducesResponseType(200)]
-    [ProducesResponseType(typeof(IItemSet<IFailure>), 400)]
     public async Task<IActionResult> SetReminderThawMeatAsync(HomeAssistantClient homeAssistantClient, bool state)
     {
         var result = await homeAssistantClient.SetReminderThawMeatAsync(state);

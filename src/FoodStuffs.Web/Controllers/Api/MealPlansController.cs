@@ -26,7 +26,6 @@ public class MealPlansController : ApiControllerBase
     /// <param name="cancellationToken"></param>
     [HttpGet]
     [ProducesResponseType(typeof(IItemSet<ListMealPlansResponse>), 200)]
-    [ProducesResponseType(typeof(IItemSet<IFailure>), 400)]
     public async Task<IActionResult> ListAsync(ListMealPlansHandler listHandler, bool isPagingEnabled = true, int page = 1, int take = 30, CancellationToken cancellationToken = default)
     {
         var request = new ListMealPlansRequest(
@@ -51,7 +50,6 @@ public class MealPlansController : ApiControllerBase
     /// <param name="cancellationToken"></param>
     [HttpGet("{id}")]
     [ProducesResponseType(typeof(GetMealPlanResponse), 200)]
-    [ProducesResponseType(typeof(IItemSet<IFailure>), 400)]
     public async Task<IActionResult> GetAsync(GetMealPlanHandler getHandler, int id, CancellationToken cancellationToken)
     {
         var request = new GetMealPlanRequest(id);
@@ -69,7 +67,6 @@ public class MealPlansController : ApiControllerBase
     /// <param name="cancellationToken"></param>
     [HttpPost]
     [ProducesResponseType(typeof(EntityMessage<int>), 200)]
-    [ProducesResponseType(typeof(IItemSet<IFailure>), 400)]
     public async Task<IActionResult> SaveAsync(SaveMealPlanHandler saveHandler, SaveMealPlanRequest request, CancellationToken cancellationToken)
     {
         return await saveHandler
@@ -86,7 +83,6 @@ public class MealPlansController : ApiControllerBase
     /// <param name="cancellationToken"></param>
     [HttpPost("{id}/add-recipe/{recipeId}")]
     [ProducesResponseType(typeof(EntityResponse<GetMealPlanResponse>), 200)]
-    [ProducesResponseType(typeof(IItemSet<IFailure>), 400)]
     public async Task<IActionResult> AddRecipeAsync(AddMealPlanRecipeHandler addRecipeHandler, int id, int recipeId, CancellationToken cancellationToken)
     {
         var request = new AddMealPlanRecipeRequest(id, recipeId);
@@ -105,7 +101,6 @@ public class MealPlansController : ApiControllerBase
     /// <param name="cancellationToken"></param>
     [HttpPost("{id}/remove-recipe/{recipeId}")]
     [ProducesResponseType(typeof(EntityResponse<GetMealPlanResponse>), 200)]
-    [ProducesResponseType(typeof(IItemSet<IFailure>), 400)]
     public async Task<IActionResult> RemoveRecipeAsync(RemoveMealPlanRecipeHandler removeRecipeHandler, int id, int recipeId, CancellationToken cancellationToken)
     {
         var request = new RemoveMealPlanRecipeRequest(id, recipeId);
@@ -123,7 +118,6 @@ public class MealPlansController : ApiControllerBase
     /// <param name="cancellationToken"></param>
     [HttpDelete("{id}")]
     [ProducesResponseType(typeof(EntityMessage<int>), 200)]
-    [ProducesResponseType(typeof(IItemSet<IFailure>), 400)]
     public async Task<IActionResult> DeleteAsync(DeleteMealPlanHandler deleteHandler, int id, CancellationToken cancellationToken)
     {
         var request = new DeleteMealPlanRequest(id);

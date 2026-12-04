@@ -36,7 +36,6 @@ public class RecipesController : ApiControllerBase
     /// <param name="cancellationToken"></param>
     [HttpGet]
     [ProducesResponseType(typeof(SearchRecipesResponse), 200)]
-    [ProducesResponseType(typeof(IItemSet<IFailure>), 400)]
     // [ApiController] infers an array as the body, so the array parameters keep [FromQuery].
     public async Task<IActionResult> SearchAsync(
         SearchRecipesHandler searchHandler,
@@ -81,7 +80,6 @@ public class RecipesController : ApiControllerBase
     /// <param name="cancellationToken"></param>
     [HttpGet("suggest")]
     [ProducesResponseType(typeof(IItemSet<SuggestRecipesResultItem>), 200)]
-    [ProducesResponseType(typeof(IItemSet<IFailure>), 400)]
     public async Task<IActionResult> SuggestAsync(
         SuggestRecipesHandler suggestHandler,
         string? searchText = null,
@@ -108,7 +106,6 @@ public class RecipesController : ApiControllerBase
     /// <param name="cancellationToken"></param>
     [HttpGet("{id}")]
     [ProducesResponseType(typeof(GetRecipeResponse), 200)]
-    [ProducesResponseType(typeof(IItemSet<IFailure>), 400)]
     public async Task<IActionResult> GetAsync(GetRecipeHandler getHandler, int id, CancellationToken cancellationToken)
     {
         var request = new GetRecipeRequest(id);
@@ -126,7 +123,6 @@ public class RecipesController : ApiControllerBase
     /// <param name="cancellationToken"></param>
     [HttpPost]
     [ProducesResponseType(typeof(EntityResponse<GetRecipeResponse>), 200)]
-    [ProducesResponseType(typeof(IItemSet<IFailure>), 400)]
     public async Task<IActionResult> SaveAsync(SaveRecipeHandler saveHandler, SaveRecipeRequest request, CancellationToken cancellationToken)
     {
         return await saveHandler
@@ -142,7 +138,6 @@ public class RecipesController : ApiControllerBase
     /// <param name="cancellationToken"></param>
     [HttpDelete("{id}")]
     [ProducesResponseType(typeof(EntityMessage<int>), 200)]
-    [ProducesResponseType(typeof(IItemSet<IFailure>), 400)]
     public async Task<IActionResult> DeleteAsync(DeleteRecipeHandler deleteHandler, int id, CancellationToken cancellationToken)
     {
         var request = new DeleteRecipeRequest(id);
@@ -162,7 +157,6 @@ public class RecipesController : ApiControllerBase
     /// <param name="cancellationToken"></param>
     [HttpGet("deleted")]
     [ProducesResponseType(typeof(ListDeletedRecipesResponse), 200)]
-    [ProducesResponseType(typeof(IItemSet<IFailure>), 400)]
     public async Task<IActionResult> ListDeletedAsync(ListDeletedRecipesHandler listHandler, bool isPagingEnabled = true, int page = 1, int take = 30, CancellationToken cancellationToken = default)
     {
         var request = new ListDeletedRecipesRequest(
@@ -182,7 +176,6 @@ public class RecipesController : ApiControllerBase
     /// <param name="cancellationToken"></param>
     [HttpDelete("deleted")]
     [ProducesResponseType(typeof(UserMessage), 200)]
-    [ProducesResponseType(typeof(IItemSet<IFailure>), 400)]
     public async Task<IActionResult> EmptyRecycleBinAsync(EmptyRecycleBinHandler emptyHandler, CancellationToken cancellationToken)
     {
         return await emptyHandler
@@ -198,7 +191,6 @@ public class RecipesController : ApiControllerBase
     /// <param name="cancellationToken"></param>
     [HttpPost("{id}/restore")]
     [ProducesResponseType(typeof(EntityMessage<int>), 200)]
-    [ProducesResponseType(typeof(IItemSet<IFailure>), 400)]
     public async Task<IActionResult> RestoreAsync(RestoreRecipeHandler restoreHandler, int id, CancellationToken cancellationToken)
     {
         var request = new RestoreRecipeRequest(id);
@@ -216,7 +208,6 @@ public class RecipesController : ApiControllerBase
     /// <param name="cancellationToken"></param>
     [HttpDelete("{id}/permanent")]
     [ProducesResponseType(typeof(EntityMessage<int>), 200)]
-    [ProducesResponseType(typeof(IItemSet<IFailure>), 400)]
     public async Task<IActionResult> PermanentlyDeleteAsync(PermanentlyDeleteRecipeHandler deleteHandler, int id, CancellationToken cancellationToken)
     {
         var request = new PermanentlyDeleteRecipeRequest(id);
