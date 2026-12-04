@@ -69,7 +69,7 @@ export default class ProblemDetailsHelper {
   }
 
   /** The failures of an error response that are for a field, for marking inputs. None when it isn't a problem or has no field errors. */
-  static fieldFailuresFrom(error: unknown): ApiFailure[] {
+  static fieldFailuresFrom(error: unknown): Array<ApiFailure & { uiHandle: string }> {
     if (!ProblemDetailsHelper.isProblemDetails(error)) {
       return [];
     }
