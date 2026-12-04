@@ -263,8 +263,8 @@ export default defineStore('mealPlan', {
       } catch (error) {
         const response = error as HttpResponse<unknown, unknown>;
 
-        // The meal plan was deleted elsewhere, a domain failure. A malformed request (problem details) isn't that.
-        if (response.status === 400 && ProblemDetailsHelper.isFailureSet(response.error)) {
+        // The meal plan was deleted elsewhere, a domain failure on the meal plan's own handle. A malformed request isn't that.
+        if (response.status === 400 && ProblemDetailsHelper.hasFieldError(response.error, 'mealPlanId')) {
           this.newCurrentMealPlan();
         }
       }

@@ -1,5 +1,3 @@
-import type { IFailure } from '@/api/data-contracts';
-
 // The shape of an application/problem+json response (RFC 9457) as written by ASP.NET Core.
 export interface ProblemDetailsResponse {
   type?: string | null;
@@ -7,8 +5,17 @@ export interface ProblemDetailsResponse {
   status?: number | null;
   detail?: string | null;
   traceId?: string | null;
-  // Field path to messages. Only on validation problems, like a request that couldn't be bound.
+  // Field name to messages. On a 400, from a domain failure or a request that couldn't be bound. The empty key is for
+  // an error that isn't about one field.
   errors?: Record<string, string[]> | null;
+  // The codes of the domain failures, if they have any.
+  codes?: string[] | null;
+}
+
+// One error to show, optionally next to the input with the name in uiHandle.
+export interface ApiFailure {
+  message: string;
+  uiHandle?: string | null;
 }
 
 const DEFAULT_SERVER_ERROR = 'The server encountered an error. Try again or contact the administrator.';
@@ -18,25 +25,25 @@ function isObject(value: unknown): value is Record<string, unknown> {
 }
 
 export default class ProblemDetailsHelper {
-  /** A domain failure response from HttpResponder: 400 with `{ items: [{ message, uiHandle }] }`. */
-  static isFailureSet(error: unknown): error is { items?: IFailure[] | null } {
-    return isObject(error) && Array.isArray(error.items);
-  }
-
   /** A framework error response. An error with no JSON body (or a non-JSON one from a proxy) isn't one. */
   static isProblemDetails(error: unknown): error is ProblemDetailsResponse {
-    return isObject(error)
-      && !Array.isArray(error.items)
-      && (typeof error.title === 'string' || isObject(error.errors));
+    return isObject(error) && (typeof error.title === 'string' || isObject(error.errors));
+  }
+
+  /** Whether a problem has an error for the field, like a domain failure with that UI handle. */
+  static hasFieldError(error: unknown, fieldName: string): boolean {
+    return ProblemDetailsHelper.isProblemDetails(error)
+      && isObject(error.errors)
+      && Object.hasOwn(error.errors, fieldName);
   }
 
   /**
-   * Convert a validation error key to the field name the inputs use (camelCase uiHandle).
-   * `Name` becomes `name`, `$.id` becomes `id` and `GroceryItems[0].Quantity` becomes `groceryItems`.
-   * Keys that aren't a property, like the empty key of a missing body, have no field.
+   * Convert an error key to the field name the inputs use. The server sends the names of the JSON properties (`name`)
+   * or the UI handle of a domain failure, which are used as they are. A key that points into a collection
+   * (`groceryItems[0].quantity`) is the collection's name. The empty key is an error that isn't about one field.
    */
   static fieldNameFromPath(path: string): string | null {
-    const first = path.replace(/^\$\.?/, '').split('.')[0].replace(/\[\d*\]/g, '');
+    const first = path.replace(/^\$\.?/, '').split('.')[0]?.replace(/\[\d*\]/g, '');
 
     if (!first) {
       return null;
@@ -45,9 +52,9 @@ export default class ProblemDetailsHelper {
     return first.charAt(0).toLowerCase() + first.slice(1);
   }
 
-  /** One failure per message of a validation problem. A problem without `errors` becomes a single failure of the title. */
-  static toFailures(problem: ProblemDetailsResponse): IFailure[] {
-    const failures: IFailure[] = [];
+  /** One failure per message of a problem. A problem without `errors` becomes a single failure of the title. */
+  static toFailures(problem: ProblemDetailsResponse): ApiFailure[] {
+    const failures: ApiFailure[] = [];
 
     Object.entries(problem.errors ?? {}).forEach(([path, messages]) => {
       const uiHandle = ProblemDetailsHelper.fieldNameFromPath(path);
@@ -59,6 +66,13 @@ export default class ProblemDetailsHelper {
     }
 
     return failures;
+  }
+
+  /** The failures of an error response, or none when it isn't a problem. */
+  static failuresFrom(error: unknown): ApiFailure[] {
+    return ProblemDetailsHelper.isProblemDetails(error)
+      ? ProblemDetailsHelper.toFailures(error)
+      : [];
   }
 
   /** The text for an unhandled server error, with the trace ID so the user can report it. */

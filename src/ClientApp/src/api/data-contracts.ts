@@ -64,44 +64,6 @@ export interface UserMessage {
 }
 
 /** A set of items. Can optionally by a page of a full set. */
-export interface IItemSetOfIFailure {
-  /**
-   * The count of items in this set.
-   * @format int32
-   */
-  count?: number;
-  /** The items in this set. */
-  items?: IFailure[];
-  /** When true, this is a page of a full set. */
-  isPagingEnabled?: boolean;
-  /**
-   * If paging is enabled, this represents the page number in the total set.
-   * @format int32
-   */
-  page?: number;
-  /**
-   * If paging is enabled, the requested number of results per page.
-   * @format int32
-   */
-  take?: number;
-  /**
-   * The count of all the items in the total set. If paging is enabled, the total number of results in all pages.
-   * @format int32
-   */
-  totalCount?: number;
-}
-
-/** A domain logic failure with UI-friendly error message and optional field name or UI handle. */
-export interface IFailure {
-  /** The UI-friendly error message to be displayed to the user. */
-  message?: string;
-  /** The name of the UI field corresponding to the invalid user input. */
-  uiHandle?: string | null;
-  /** A A code name or identifier for the error for programmatic error discrimination. */
-  code?: string | null;
-}
-
-/** A set of items. Can optionally by a page of a full set. */
 export interface IItemSetOfListCategoriesResponse {
   /**
    * The count of items in this set.
