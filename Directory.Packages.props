@@ -28,8 +28,8 @@
     <PackageVersion Include="Serilog.Sinks.Console" Version="6.1.1" />
     <PackageVersion Include="Serilog.Sinks.File" Version="7.0.0" />
     <PackageVersion Include="SonarAnalyzer.CSharp" Version="10.37.0.15768" />
-    <PackageVersion Include="VoidCore.AspNet" Version="18.0.28-g783f2d9aeb" />
-    <PackageVersion Include="VoidCore.EntityFramework" Version="18.0.28-g783f2d9aeb" />
+    <PackageVersion Include="VoidCore.AspNet" Version="18.0.29-gf8d78ac51f" />
+    <PackageVersion Include="VoidCore.EntityFramework" Version="18.0.29-gf8d78ac51f" />
     <PackageVersion Include="xunit" Version="2.9.3" />
     <PackageVersion Include="xunit.runner.visualstudio" Version="4.0.1" />
   </ItemGroup>
