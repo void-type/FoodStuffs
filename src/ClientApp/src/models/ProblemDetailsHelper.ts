@@ -68,11 +68,19 @@ export default class ProblemDetailsHelper {
     return failures;
   }
 
-  /** The failures of an error response, or none when it isn't a problem. */
-  static failuresFrom(error: unknown): ApiFailure[] {
-    return ProblemDetailsHelper.isProblemDetails(error)
-      ? ProblemDetailsHelper.toFailures(error)
-      : [];
+  /** The failures of an error response that are for a field, for marking inputs. None when it isn't a problem or has no field errors. */
+  static fieldFailuresFrom(error: unknown): ApiFailure[] {
+    if (!ProblemDetailsHelper.isProblemDetails(error)) {
+      return [];
+    }
+
+    return Object.entries(error.errors ?? {}).flatMap(([path, messages]) => {
+      const uiHandle = ProblemDetailsHelper.fieldNameFromPath(path);
+
+      return uiHandle
+        ? (messages ?? []).map(message => ({ message, uiHandle }))
+        : [];
+    });
   }
 
   /** The text for an unhandled server error, with the trace ID so the user can report it. */
