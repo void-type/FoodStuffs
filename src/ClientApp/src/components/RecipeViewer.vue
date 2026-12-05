@@ -45,8 +45,8 @@ const groceryItems = computed(() => props.recipe.groceryItems || []);
 const sidesCount = computed(() => props.recipe.mealPlanningSidesCount || 0);
 const hasSides = computed(() => !isNil(props.recipe.sides));
 const hasDirections = computed(() => !isNil(props.recipe.directions));
-const hasIngredientsCard = computed(() => groceryItems.value.length > 0 || hasSides.value);
-const hasRightColumn = computed(() => images.value.length > 0 || hasIngredientsCard.value);
+const hasGroceryItemsCard = computed(() => groceryItems.value.length > 0 || hasSides.value);
+const hasRightColumn = computed(() => images.value.length > 0 || hasGroceryItemsCard.value);
 
 const timings = computed(() => {
   const prep = props.recipe.prepTimeMinutes || 0;
@@ -113,7 +113,7 @@ onBeforeUnmount(() => {
   <div>
     <!--
       On md+ the first row is the banner (summary left, image right) and the second row is
-      directions (left) and ingredients (right). Below md the order is image, summary, ingredients,
+      directions (left) and grocery items (right). Below md the order is image, summary, grocery items,
       directions. When printing everything is a single column without the image.
     -->
     <div class="grid">
@@ -228,15 +228,15 @@ onBeforeUnmount(() => {
         <div class="rich-text" v-html="recipe.directions" />
       </section>
       <div
-        v-if="hasIngredientsCard"
-        class="recipe-ingredients g-col-12 g-col-md-5 g-col-lg-4 order-3 order-md-4"
+        v-if="hasGroceryItemsCard"
+        class="recipe-grocery-items g-col-12 g-col-md-5 g-col-lg-4 order-3 order-md-4"
         :class="{ 'g-start-md-8 g-start-lg-9': !hasDirections }"
       >
         <div class="card">
           <div class="card-body">
             <section v-if="groceryItems.length > 0">
               <h2 class="h4">
-                Ingredients
+                Grocery Items
               </h2>
               <ul class="list-unstyled mb-0">
                 <li
@@ -285,13 +285,13 @@ onBeforeUnmount(() => {
 }
 
 // Pin the banner to row 1 and the body to row 2 so a missing image or directions can't let
-// ingredients move up into the banner row.
+// grocery items move up into the banner row.
 @media screen and (min-width: 768px) {
   .recipe-summary {
     grid-row: 1;
   }
 
-  .recipe-ingredients,
+  .recipe-grocery-items,
   .recipe-directions {
     grid-row: 2;
   }
@@ -302,9 +302,9 @@ onBeforeUnmount(() => {
 }
 
 @media print {
-  // Single column: summary, ingredients, directions. Bootstrap's order utilities are !important.
+  // Single column: summary, grocery items, directions. Bootstrap's order utilities are !important.
   .recipe-summary,
-  .recipe-ingredients,
+  .recipe-grocery-items,
   .recipe-directions {
     grid-column: 1 / -1;
   }
@@ -313,7 +313,7 @@ onBeforeUnmount(() => {
     order: 1 !important;
   }
 
-  .recipe-ingredients {
+  .recipe-grocery-items {
     order: 2 !important;
   }
 
