@@ -14,7 +14,7 @@ import GroceryItemSearchGroceryStoresFilter from '@/components/GroceryItemSearch
 import GroceryItemSearchStorageLocationsFilter from '@/components/GroceryItemSearchStorageLocationsFilter.vue';
 import TagBadge from '@/components/TagBadge.vue';
 import Choices from '@/models/Choices';
-import { toInt, toNumber, toNumberOrNull } from '@/models/FormatHelper';
+import { toBooleanOrNull, toInt, toNumber, toNumberOrNull } from '@/models/FormatHelper';
 import GroceryItemsSearchRequest from '@/models/GroceryItemsSearchRequest';
 import RouterHelper from '@/models/RouterHelper';
 import useAppStore from '@/stores/appStore';
@@ -72,9 +72,6 @@ function navigateSearch(toResults: boolean) {
 
   if (toResults) {
     routeParams.hash = '#search-results';
-  } else {
-    // Don't scroll when editing filters.
-    routeParams.hash = '#';
   }
   router.push(routeParams);
 }
@@ -172,6 +169,8 @@ function setListRequestFromQuery() {
   groceryItemStore.setListRequest({
     ...new GroceryItemsSearchRequest(),
     ...props.query,
+    isOutOfStock: toBooleanOrNull(props.query.isOutOfStock),
+    isUnused: toBooleanOrNull(props.query.isUnused),
     storageLocations,
     groceryStores,
     page: toNumber(Number(props.query.page), 1),

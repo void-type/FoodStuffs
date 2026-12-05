@@ -13,7 +13,7 @@ import RecipeCard from '@/components/RecipeCard.vue';
 import RecipeSearchCategoriesFilter from '@/components/RecipeSearchCategoriesFilter.vue';
 import RecipeSearchGroceryItemsFilter from '@/components/RecipeSearchGroceryItemsFilter.vue';
 import Choices from '@/models/Choices';
-import { toInt, toNumber, toNumberOrNull } from '@/models/FormatHelper';
+import { toBooleanOrNull, toInt, toNumber, toNumberOrNull } from '@/models/FormatHelper';
 import RecipesSearchRequest from '@/models/RecipesSearchRequest';
 import useRecipeStore from '@/stores/recipeStore';
 
@@ -263,6 +263,7 @@ function setListRequestFromQuery() {
   recipeStore.setListRequest({
     ...new RecipesSearchRequest(),
     ...props.query,
+    isForMealPlanning: toBooleanOrNull(props.query.isForMealPlanning, new RecipesSearchRequest().isForMealPlanning),
     categories,
     groceryItemIds,
     page,
