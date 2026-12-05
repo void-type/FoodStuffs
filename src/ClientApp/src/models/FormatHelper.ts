@@ -24,6 +24,23 @@ export function toNumberOrNull(value: string | number | undefined | null) {
     : null;
 }
 
+// A missing param means the default. Anything other than true/false (such as the "null" written for an All choice) means no filter.
+export function toBooleanOrNull(value: unknown, defaultValue: boolean | null = null) {
+  if (typeof value === 'undefined') {
+    return defaultValue;
+  }
+
+  if (value === 'true') {
+    return true;
+  }
+
+  if (value === 'false') {
+    return false;
+  }
+
+  return null;
+}
+
 export function trimAndTitleCase(value: string) {
   return value
     .trim()

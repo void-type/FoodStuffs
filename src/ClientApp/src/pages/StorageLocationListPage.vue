@@ -13,7 +13,7 @@ import AppSortableTableHeader from '@/components/AppSortableTableHeader.vue';
 import EntityTablePager from '@/components/EntityTablePager.vue';
 import ApiHelper from '@/models/ApiHelper';
 import Choices from '@/models/Choices';
-import { toInt, toNumber } from '@/models/FormatHelper';
+import { toBooleanOrNull, toInt, toNumber } from '@/models/FormatHelper';
 import StorageLocationsListRequest from '@/models/StorageLocationsListRequest';
 import TableSortHelper from '@/models/TableSortHelper';
 import useAppStore from '@/stores/appStore';
@@ -111,6 +111,7 @@ function setListRequestFromQuery() {
   storageLocationStore.listRequest = {
     ...new StorageLocationsListRequest(),
     ...props.query,
+    isUnused: toBooleanOrNull(props.query.isUnused),
     sortDescending: props.query.sortDescending === 'true',
     page: toNumber(Number(props.query.page), 1),
     take: toNumber(Number(props.query.take), Choices.defaultPaginationTake.value),

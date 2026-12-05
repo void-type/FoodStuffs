@@ -16,7 +16,7 @@ import TagBadge from '@/components/TagBadge.vue';
 import ApiHelper from '@/models/ApiHelper';
 import CategoriesListRequest from '@/models/CategoriesListRequest';
 import Choices from '@/models/Choices';
-import { toInt, toNumber } from '@/models/FormatHelper';
+import { toBooleanOrNull, toInt, toNumber } from '@/models/FormatHelper';
 import TableSortHelper from '@/models/TableSortHelper';
 import useAppStore from '@/stores/appStore';
 import useCategoryStore from '@/stores/categoryStore';
@@ -113,6 +113,7 @@ function setListRequestFromQuery() {
   categoryStore.listRequest = {
     ...new CategoriesListRequest(),
     ...props.query,
+    isUnused: toBooleanOrNull(props.query.isUnused),
     sortDescending: props.query.sortDescending === 'true',
     page: toNumber(Number(props.query.page), 1),
     take: toNumber(Number(props.query.take), Choices.defaultPaginationTake.value),
