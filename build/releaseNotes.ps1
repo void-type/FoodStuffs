@@ -16,7 +16,8 @@ try {
   $headSha = (git rev-parse HEAD).Trim()
 
   # The previous release is the newest release tag reachable from here. The tag of this version is skipped so a retried release still lists its changes.
-  $describeArgs = @('describe', '--tags', '--abbrev=0', '--match', 'v*')
+  # Joining the pattern to the option keeps PowerShell on Linux from globbing v* into a file name like version.json.
+  $describeArgs = @('describe', '--tags', '--abbrev=0', '--match=v*')
   if (-not [string]::IsNullOrWhiteSpace($Version)) {
     $describeArgs += @('--exclude', "v$Version")
   }
