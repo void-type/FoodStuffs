@@ -6,13 +6,13 @@ on:
     outputs:
       version:
         description: NuGet package version calculated by Nerdbank.GitVersioning.
-        value: ${{ jobs.build.outputs.version }}
+        value: ${{ jobs.build-and-test.outputs.version }}
 
 permissions:
   contents: read
 
 jobs:
-  build:
+  build-and-test:
     runs-on: ubuntu-latest
     outputs:
       version: ${{ steps.version.outputs.version }}
