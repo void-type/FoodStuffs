@@ -1,12 +1,33 @@
 name: Build
 
-# Shared by CI and Release. Not run directly.
+# Runs on PRs and pushes to main, and is called by the Release workflow.
 on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+    # Only build main when something that ends up in the app (or the build itself) changes.
+    paths:
+      - 'src/**'
+      - 'Directory.Build.props'
+      - 'Directory.Packages.props'
+      - 'Dockerfile'
+      - 'version.json'
+      - '.config/**'
+      - 'build/build.ps1'
+      - 'build/buildSettings.ps1'
+      - 'build/releaseNotes.ps1'
+      - '.github/workflows/build.yml'
   workflow_call:
     outputs:
       version:
         description: NuGet package version calculated by Nerdbank.GitVersioning.
         value: ${{ jobs.build-and-test.outputs.version }}
+
+# Pushes are batched: a queued run is replaced by a newer one. When called by Release, github.workflow is the caller's name, so this group stays separate and is never cancelled.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 permissions:
   contents: read
