@@ -10,7 +10,7 @@ using VoidCore.Model.Responses.Messages;
 namespace FoodStuffs.Web.Controllers.Api;
 
 /// <summary>
-/// Manage recipe images.
+/// Manage recipe and grocery item images.
 /// </summary>
 [Route(ApiRoutes.BasePath + "/images")]
 public class ImagesController : ApiControllerBase
@@ -36,21 +36,22 @@ public class ImagesController : ApiControllerBase
     }
 
     /// <summary>
-    /// Upload an image using a multi-part form file.
+    /// Upload an image using a multi-part form file. Provide either a recipe ID or a grocery item ID.
     /// </summary>
     /// <param name="saveHandler"></param>
-    /// <param name="recipeId">The ID of the recipe of which the image belongs to</param>
+    /// <param name="recipeId">The ID of the recipe the image belongs to</param>
+    /// <param name="groceryItemId">The ID of the grocery item the image belongs to</param>
     /// <param name="file">The file to upload</param>
     /// <param name="cancellationToken"></param>
     [HttpPost]
     [ProducesResponseType(typeof(EntityMessage<string>), 200)]
-    public async Task<IActionResult> UploadAsync(SaveImageHandler saveHandler, int recipeId, IFormFile file, CancellationToken cancellationToken)
+    public async Task<IActionResult> UploadAsync(SaveImageHandler saveHandler, int? recipeId, int? groceryItemId, IFormFile file, CancellationToken cancellationToken)
     {
         await using var fileStream = file
             .EnsureNotNull()
             .OpenReadStream();
 
-        var request = new SaveImageRequest(recipeId, fileStream);
+        var request = new SaveImageRequest(recipeId, groceryItemId, fileStream);
 
         return await saveHandler
             .Handle(request, cancellationToken)
@@ -75,7 +76,7 @@ public class ImagesController : ApiControllerBase
     }
 
     /// <summary>
-    /// Pin an image for a recipe. This image will be the default image for the recipe.
+    /// Pin an image. This image will be the default image for its recipe or grocery item.
     /// </summary>
     /// <param name="pinHandler"></param>
     /// <param name="name">The name of the image to pin</param>

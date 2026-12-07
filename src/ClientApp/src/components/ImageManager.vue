@@ -11,8 +11,8 @@ import useMessageStore from '@/stores/messageStore';
 import ImagePlaceholder from './ImagePlaceholder.vue';
 
 const props = defineProps({
-  // Used to reset the carousel when a different recipe is loaded.
-  recipeId: {
+  // Used to reset the carousel when a different recipe or grocery item is loaded.
+  ownerId: {
     type: Number,
     required: false,
     default: 0,
@@ -155,7 +155,7 @@ watch([
 });
 
 watch(
-  () => props.recipeId,
+  () => props.ownerId,
   () => {
     carouselIndex.value = 0;
   },

@@ -1,4 +1,4 @@
-// Regression suite: recipe image upload, pin, delete and carousel behavior on the recipe edit page.
+// Regression suite: image upload, pin, delete and carousel behavior on the recipe and grocery item edit pages.
 // Run with tests/e2e/run.ps1 (see README.md). Executed by `playwright-cli run-code`, so `page` is a Playwright Page.
 async (page) => {
   page.on('dialog', d => d.accept());
@@ -210,6 +210,58 @@ async (page) => {
     }
   } catch (err) {
     check('test recipe deleted', false, `${String(err).split('\n')[0]} (delete the recipe named "${stamp}" by hand)`);
+  }
+
+  // Grocery items use the same image manager. Deleting the item removes its images, so no cleanup is left behind.
+  const groceryStamp = `${stamp}-item`;
+  let groceryItemCreated = false;
+  try {
+    await page.goto(`${base}/grocery-items/new`);
+    await page.waitForSelector('#name');
+    check('new grocery item says images can be uploaded after saving', await page.evaluate(() => /upload images after saving/i.test(document.body.textContent || '')));
+    await page.fill('#name', groceryStamp);
+    await page.click('button:has-text("Save")');
+    await page.waitForURL(u => /\/grocery-items\/\d+/.test(u.toString()));
+    await page.waitForSelector('#upload-file', { state: 'attached' });
+    groceryItemCreated = true;
+    const groceryItemId = page.url().match(/\/grocery-items\/(\d+)/)[1];
+    await expectState('grocery item: no images initially', { count: 0, active: -1 });
+
+    await page.setInputFiles('#upload-file', await file('g1.png', '#ff0000'));
+    await settle(1);
+    await page.setInputFiles('#upload-file', await file('g2.png', '#00ff00'));
+    await settle(2);
+    await expectState('grocery item: second upload becomes active', { count: 2, active: 1, pinBtnOnActive: true, uploading: false });
+
+    await page.click('.carousel-item.active button[title="Pin image"]');
+    await page.waitForTimeout(1200);
+    await expectState('grocery item: pin moves the pinned image first', { count: 2, active: 0, pinBtnOnActive: false, pinBtns: 1 });
+
+    const imageNames = await page.evaluate(i => fetch(`/api/grocery-items/${i}`).then(r => r.json()).then(j => j.images), groceryItemId);
+    check('grocery item: images are saved on the item', imageNames.length === 2, JSON.stringify(imageNames));
+
+    await page.click('.carousel-item.active button[title="Delete image"]');
+    check('grocery item: delete asks for confirmation', await modalShown());
+    await page.click('.modal.show .btn-primary');
+    await settle(1);
+    await expectState('grocery item: delete removes the image', { count: 1, uploading: false });
+
+    await page.click('#overflowMenuButton');
+    await page.click('.dropdown-menu .dropdown-item.text-danger');
+    await modalShown();
+    await page.click('.modal.show .btn-primary');
+    await page.waitForURL(u => !/\/grocery-items\/\d+/.test(u.toString()));
+    // Image responses are cached as immutable, so bypass the browser cache to see what the server has.
+    const remaining = await page.evaluate(names => Promise.all(names.map(n => fetch(`/api/images/${n}`, { cache: 'no-store' }).then(r => r.status))), imageNames);
+    check('grocery item: deleting the item removes its images', remaining.every(s => s !== 200), JSON.stringify(remaining));
+    groceryItemCreated = false;
+  } catch (err) {
+    check('grocery item script completed', false, String(err).split('\n')[0]);
+    await page.evaluate(() => window.addEventListener('beforeunload', ev => ev.stopImmediatePropagation(), true)).catch(() => {});
+  }
+
+  if (groceryItemCreated) {
+    check('test grocery item deleted', false, `delete the grocery item named "${groceryStamp}" by hand`);
   }
 
   out.push('DONE');

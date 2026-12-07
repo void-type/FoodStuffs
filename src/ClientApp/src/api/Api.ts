@@ -615,7 +615,7 @@ export class Api<
    *
    * @tags Images
    * @name ImagesUpload
-   * @summary Upload an image using a multi-part form file.
+   * @summary Upload an image using a multi-part form file. Provide either a recipe ID or a grocery item ID.
    * @request POST:/api/images
    * @response `200` `EntityMessageOfString`
    * @response `400` `ValidationProblemDetails`
@@ -646,7 +646,7 @@ export class Api<
    *
    * @tags Images
    * @name ImagesPin
-   * @summary Pin an image for a recipe. This image will be the default image for the recipe.
+   * @summary Pin an image. This image will be the default image for its recipe or grocery item.
    * @request POST:/api/images/pin/{name}
    * @response `200` `EntityMessageOfString`
    * @response `400` `ValidationProblemDetails`

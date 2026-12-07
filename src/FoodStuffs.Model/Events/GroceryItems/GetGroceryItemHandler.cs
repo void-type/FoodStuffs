@@ -41,6 +41,9 @@ public class GetGroceryItemHandler(FoodStuffsContext data) : CustomEventHandlerA
                     .Order(StringComparer.Ordinal)],
                 GroceryStores: [.. m.GroceryStores
                     .Select(c => c.Name)
-                    .Order(StringComparer.Ordinal)]));
+                    .Order(StringComparer.Ordinal)],
+                Images: m.Images
+                    .ConvertAll(i => i.FileName),
+                PinnedImage: m.PinnedImage?.FileName));
     }
 }

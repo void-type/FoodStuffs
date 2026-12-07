@@ -9,9 +9,9 @@ import { computed, reactive, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import AppBreadcrumbs from '@/components/AppBreadcrumbs.vue';
 import AppPageHeading from '@/components/AppPageHeading.vue';
+import ImageManager from '@/components/ImageManager.vue';
 import RecipeEditor from '@/components/RecipeEditor.vue';
-import RecipeImageManager from '@/components/RecipeImageManager.vue';
-import useRecipeImages from '@/composables/useRecipeImages';
+import useImages from '@/composables/useImages';
 import useUnsavedChangesGuard from '@/composables/useUnsavedChangesGuard';
 import ApiHelper from '@/models/ApiHelper';
 import RecipeGetResponse from '@/models/RecipeGetResponse';
@@ -51,7 +51,12 @@ const {
   uploadImage,
   deleteImage,
   pinImage,
-} = useRecipeImages(() => props.id);
+} = useImages({
+  getOwnerId: () => props.id,
+  getUploadParams: recipeId => ({ recipeId }),
+  fetchOwner: async id => (await api().recipesGet({ id })).data,
+  onImagesChanged: () => recipeStore.fetchRecipesList(),
+});
 
 useUnsavedChangesGuard(() => data.isRecipeDirty, {
   onLeave: () => recipeStore.addToRecent(data.sourceRecipe),
@@ -209,9 +214,9 @@ watch(
       class="mt-3"
     >
       <template #images>
-        <RecipeImageManager
+        <ImageManager
           v-if="isEditMode"
-          :recipe-id="props.id"
+          :owner-id="props.id"
           :images="sourceImages"
           :suggested-image="suggestedImage"
           :pinned-image="pinnedImage"

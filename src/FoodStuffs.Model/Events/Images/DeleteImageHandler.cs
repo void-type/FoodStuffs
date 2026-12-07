@@ -14,21 +14,31 @@ public class DeleteImageHandler(FoodStuffsContext data, ISearchIndexService sear
         return await data.Images
             .TagWith(GetTag())
             .Include(x => x.Recipe)
+            .Include(x => x.GroceryItem)
             .FirstOrDefaultAsync(i => i.FileName == request.Name, cancellationToken)
             .MapAsync(Maybe.From)
             .ToResultAsync(new ImageNotFoundFailure())
+            .ThenAsync(ImageOwnerRules.ValidateOwnerIsAvailable)
             .TeeOnSuccessAsync(async i =>
             {
-                if (i.Recipe.PinnedImageId == i.Id)
+                if (i.Recipe?.PinnedImageId == i.Id)
                 {
                     i.Recipe.PinnedImageId = null;
+                }
+
+                if (i.GroceryItem?.PinnedImageId == i.Id)
+                {
+                    i.GroceryItem.PinnedImageId = null;
                 }
 
                 data.Remove(i);
 
                 await data.SaveChangesAsync(CancellationToken.None);
 
-                await searchIndex.UpdateAsync(SearchIndex.Recipes, i.RecipeId, CancellationToken.None);
+                if (i.RecipeId.HasValue)
+                {
+                    await searchIndex.UpdateAsync(SearchIndex.Recipes, i.RecipeId.Value, CancellationToken.None);
+                }
             })
             .SelectAsync(_ => EntityMessage.Create("Image deleted.", request.Name));
     }

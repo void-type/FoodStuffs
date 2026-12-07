@@ -10,6 +10,8 @@ public class GroceryItemsWithAllRelatedSpecification : QuerySpecificationAbstrac
         AddOrderBy(r => r.Id);
 
         AddInclude(nameof(GroceryItem.Recipes));
+        AddInclude(nameof(GroceryItem.PinnedImage));
+        AddInclude(nameof(GroceryItem.Images));
         AddInclude(nameof(GroceryItem.StorageLocations));
         AddInclude(nameof(GroceryItem.GroceryStores));
     }

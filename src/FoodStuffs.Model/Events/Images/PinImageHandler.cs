@@ -14,16 +14,28 @@ public class PinImageHandler(FoodStuffsContext data, ISearchIndexService searchI
         return await data.Images
             .TagWith(GetTag())
             .Include(x => x.Recipe)
+            .Include(x => x.GroceryItem)
             .FirstOrDefaultAsync(i => i.FileName == request.Name, cancellationToken)
             .MapAsync(Maybe.From)
             .ToResultAsync(new ImageNotFoundFailure())
+            .ThenAsync(ImageOwnerRules.ValidateOwnerIsAvailable)
             .TeeOnSuccessAsync(async i =>
             {
-                i.Recipe.PinnedImageId = i.Id;
+                if (i.Recipe is not null)
+                {
+                    i.Recipe.PinnedImageId = i.Id;
+                }
+                else
+                {
+                    i.GroceryItem!.PinnedImageId = i.Id;
+                }
 
                 await data.SaveChangesAsync(CancellationToken.None);
 
-                await searchIndex.UpdateAsync(SearchIndex.Recipes, i.Recipe.Id, CancellationToken.None);
+                if (i.Recipe is not null)
+                {
+                    await searchIndex.UpdateAsync(SearchIndex.Recipes, i.Recipe.Id, CancellationToken.None);
+                }
             })
             .SelectAsync(_ => EntityMessage.Create("Image pinned.", request.Name));
     }

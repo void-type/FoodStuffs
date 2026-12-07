@@ -270,6 +270,8 @@ export interface GetGroceryItemResponse {
   recipes?: GetGroceryItemResponseRecipe[];
   storageLocations?: string[];
   groceryStores?: string[];
+  images?: string[];
+  pinnedImage?: string | null;
 }
 
 export interface GetGroceryItemResponseRecipe {
@@ -982,10 +984,15 @@ export interface ImagesDeleteParams {
 
 export interface ImagesUploadParams {
   /**
-   * The ID of the recipe of which the image belongs to
+   * The ID of the recipe the image belongs to
    * @format int32
    */
-  recipeId?: number;
+  recipeId?: number | null;
+  /**
+   * The ID of the grocery item the image belongs to
+   * @format int32
+   */
+  groceryItemId?: number | null;
 }
 
 export interface ImagesPinParams {

@@ -92,10 +92,15 @@ namespace FoodStuffs.Model.Migrations
                         .IsRequired()
                         .HasColumnType("nvarchar(450)");
 
+                    b.Property<int?>("PinnedImageId")
+                        .HasColumnType("int");
+
                     b.HasKey("Id");
 
                     b.HasIndex("Name")
                         .IsUnique();
+
+                    b.HasIndex("PinnedImageId");
 
                     b.ToTable("GroceryItem", (string)null);
                 });
@@ -155,6 +160,9 @@ namespace FoodStuffs.Model.Migrations
                         .HasColumnType("nvarchar(450)")
                         .HasDefaultValueSql("NEWID()");
 
+                    b.Property<int?>("GroceryItemId")
+                        .HasColumnType("int");
+
                     b.Property<string>("ModifiedBy")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
@@ -162,7 +170,7 @@ namespace FoodStuffs.Model.Migrations
                     b.Property<DateTimeOffset>("ModifiedOn")
                         .HasColumnType("datetimeoffset");
 
-                    b.Property<int>("RecipeId")
+                    b.Property<int?>("RecipeId")
                         .HasColumnType("int");
 
                     b.HasKey("Id");
@@ -170,9 +178,14 @@ namespace FoodStuffs.Model.Migrations
                     b.HasIndex("FileName")
                         .IsUnique();
 
+                    b.HasIndex("GroceryItemId");
+
                     b.HasIndex("RecipeId");
 
-                    b.ToTable("Image", (string)null);
+                    b.ToTable("Image", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_Image_ExactlyOneOwner", "([RecipeId] IS NULL AND [GroceryItemId] IS NOT NULL) OR ([RecipeId] IS NOT NULL AND [GroceryItemId] IS NULL)");
+                        });
                 });
 
             modelBuilder.Entity("FoodStuffs.Model.Data.Models.MealPlan", b =>
@@ -411,13 +424,26 @@ namespace FoodStuffs.Model.Migrations
                     b.ToTable("RecipeCategoryRelation");
                 });
 
+            modelBuilder.Entity("FoodStuffs.Model.Data.Models.GroceryItem", b =>
+                {
+                    b.HasOne("FoodStuffs.Model.Data.Models.Image", "PinnedImage")
+                        .WithMany()
+                        .HasForeignKey("PinnedImageId");
+
+                    b.Navigation("PinnedImage");
+                });
+
             modelBuilder.Entity("FoodStuffs.Model.Data.Models.Image", b =>
                 {
+                    b.HasOne("FoodStuffs.Model.Data.Models.GroceryItem", "GroceryItem")
+                        .WithMany("Images")
+                        .HasForeignKey("GroceryItemId")
+                        .OnDelete(DeleteBehavior.Cascade);
+
                     b.HasOne("FoodStuffs.Model.Data.Models.Recipe", "Recipe")
                         .WithMany("Images")
                         .HasForeignKey("RecipeId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
+                        .OnDelete(DeleteBehavior.Cascade);
 
                     b.OwnsOne("FoodStuffs.Model.Data.Models.ImageBlob", "ImageBlob", b1 =>
                         {
@@ -435,6 +461,8 @@ namespace FoodStuffs.Model.Migrations
                             b1.WithOwner()
                                 .HasForeignKey("ImageId");
                         });
+
+                    b.Navigation("GroceryItem");
 
                     b.Navigation("ImageBlob")
                         .IsRequired();
@@ -545,6 +573,11 @@ namespace FoodStuffs.Model.Migrations
                         .HasForeignKey("RecipeId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
+                });
+
+            modelBuilder.Entity("FoodStuffs.Model.Data.Models.GroceryItem", b =>
+                {
+                    b.Navigation("Images");
                 });
 
             modelBuilder.Entity("FoodStuffs.Model.Data.Models.MealPlan", b =>
