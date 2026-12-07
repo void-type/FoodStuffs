@@ -17,6 +17,15 @@ public class GroceryItemConfiguration : IEntityTypeConfiguration<GroceryItem>
         builder.HasIndex(si => si.Name)
             .IsUnique();
 
+        builder.HasOne(gi => gi.PinnedImage)
+            .WithMany()
+            .HasForeignKey(gi => gi.PinnedImageId);
+
+        builder.HasMany(gi => gi.Images)
+            .WithOne(i => i.GroceryItem)
+            .HasForeignKey(i => i.GroceryItemId)
+            .OnDelete(DeleteBehavior.Cascade);
+
         builder.HasMany(r => r.StorageLocations)
             .WithMany(i => i.GroceryItems)
             .UsingEntity<Dictionary<string, object>>(

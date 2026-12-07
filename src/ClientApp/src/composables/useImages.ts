@@ -1,4 +1,4 @@
-import type { GetRecipeResponse } from '@/api/data-contracts';
+import type { ImagesUploadParams } from '@/api/data-contracts';
 import type { HttpResponse } from '@/api/http-client';
 import type { ModalParameters } from '@/models/ModalParameters';
 import { ref } from 'vue';
@@ -6,37 +6,47 @@ import ApiHelper from '@/models/ApiHelper';
 import { clamp } from '@/models/FormatHelper';
 import useAppStore from '@/stores/appStore';
 import useMessageStore from '@/stores/messageStore';
-import useRecipeStore from '@/stores/recipeStore';
 
-// Image state and actions for the recipe being edited.
-export default function useRecipeImages(getRecipeId: () => number) {
+// The parts of an image owner's API response that this composable reads.
+interface ImageOwnerResponse {
+  images?: string[];
+  pinnedImage?: string | null;
+}
+
+interface UseImagesOptions {
+  getOwnerId: () => number;
+  // Builds the upload query that identifies the owner, such as `{ recipeId: id }`.
+  getUploadParams: (ownerId: number) => ImagesUploadParams;
+  fetchOwner: (ownerId: number) => Promise<ImageOwnerResponse>;
+  // Runs after images change, such as refreshing a list that shows the owner's default image.
+  onImagesChanged?: () => Promise<unknown>;
+}
+
+// Image state and actions for the recipe or grocery item being edited.
+export default function useImages(options: UseImagesOptions) {
   const api = ApiHelper.client;
   const appStore = useAppStore();
   const messageStore = useMessageStore();
-  const recipeStore = useRecipeStore();
 
   const images = ref<string[]>([]);
   // The image the carousel should show after the next change.
   const suggestedImage = ref<string | null>(null);
   const pinnedImage = ref<string | null>(null);
 
-  function applyImages(recipe: GetRecipeResponse) {
-    images.value = recipe.images || [];
-    pinnedImage.value = recipe.pinnedImage || null;
+  function applyImages(owner: ImageOwnerResponse) {
+    images.value = owner.images || [];
+    pinnedImage.value = owner.pinnedImage || null;
   }
 
-  // Use when the recipe itself was loaded or replaced.
-  function setSource(recipe: GetRecipeResponse) {
-    applyImages(recipe);
+  // Use when the owner itself was loaded or replaced.
+  function setSource(owner: ImageOwnerResponse) {
+    applyImages(owner);
     suggestedImage.value = null;
   }
 
   async function refresh() {
     try {
-      const response = await api().recipesGet({
-        id: getRecipeId(),
-      });
-      applyImages(response.data);
+      applyImages(await options.fetchOwner(options.getOwnerId()));
     } catch (error) {
       messageStore.setApiFailureMessages(error as HttpResponse<unknown, unknown>);
     }
@@ -45,15 +55,16 @@ export default function useRecipeImages(getRecipeId: () => number) {
   async function onImagesChanged() {
     await Promise.all([
       refresh(),
-      recipeStore.fetchRecipesList(),
+      options.onImagesChanged?.(),
     ]);
   }
 
   async function uploadImage(file: File) {
     try {
-      const response = await api().imagesUpload({
-        recipeId: getRecipeId(),
-      }, { file });
+      const response = await api().imagesUpload(
+        options.getUploadParams(options.getOwnerId()),
+        { file },
+      );
 
       if (response.data.message) {
         messageStore.setSuccessMessage(response.data.message);

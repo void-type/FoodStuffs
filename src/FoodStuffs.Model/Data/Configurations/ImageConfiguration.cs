@@ -8,7 +8,9 @@ public class ImageConfiguration : IEntityTypeConfiguration<Image>
 {
     public void Configure(EntityTypeBuilder<Image> builder)
     {
-        builder.ToTable(nameof(Image));
+        builder.ToTable(nameof(Image), t => t.HasCheckConstraint(
+            "CK_Image_ExactlyOneOwner",
+            "([RecipeId] IS NULL AND [GroceryItemId] IS NOT NULL) OR ([RecipeId] IS NOT NULL AND [GroceryItemId] IS NULL)"));
 
         builder.Property(i => i.FileName)
             .HasDefaultValueSql("NEWID()");

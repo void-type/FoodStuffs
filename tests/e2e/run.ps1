@@ -39,7 +39,7 @@ param(
 
 $suites = [ordered]@{
   guard    = 'unsaved-changes-guard.js'
-  images   = 'recipe-images.js'
+  images   = 'images.js'
   shortcut = 'save-shortcut.js'
   tags     = 'tag-editor.js'
   lists    = 'list-pages.js'

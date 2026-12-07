@@ -16,7 +16,8 @@ public class RecipeConfiguration : IEntityTypeConfiguration<Recipe>
 
         builder.HasMany(r => r.Images)
             .WithOne(i => i.Recipe)
-            .HasForeignKey(i => i.RecipeId);
+            .HasForeignKey(i => i.RecipeId)
+            .OnDelete(DeleteBehavior.Cascade);
 
         builder.HasMany(r => r.Categories)
             .WithMany(i => i.Recipes)

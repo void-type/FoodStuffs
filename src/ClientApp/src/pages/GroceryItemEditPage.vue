@@ -7,7 +7,9 @@ import AppBreadcrumbs from '@/components/AppBreadcrumbs.vue';
 import AppInputNumberWithButtons from '@/components/AppInputNumberWithButtons.vue';
 import AppPageHeading from '@/components/AppPageHeading.vue';
 import EntityAuditInfo from '@/components/EntityAuditInfo.vue';
+import ImageManager from '@/components/ImageManager.vue';
 import TagEditor from '@/components/TagEditor.vue';
+import useImages from '@/composables/useImages';
 import useSaveShortcut from '@/composables/useSaveShortcut';
 import useUnsavedChangesGuard from '@/composables/useUnsavedChangesGuard';
 import ApiHelper from '@/models/ApiHelper';
@@ -39,6 +41,20 @@ const appStore = useAppStore();
 const messageStore = useMessageStore();
 const groceryItemStore = useGroceryItemStore();
 const api = ApiHelper.client;
+
+const {
+  images,
+  suggestedImage,
+  pinnedImage,
+  setSource: setImageSource,
+  uploadImage,
+  deleteImage,
+  pinImage,
+} = useImages({
+  getOwnerId: () => props.id,
+  getUploadParams: groceryItemId => ({ groceryItemId }),
+  fetchOwner: async id => (await api().groceryItemsGet({ id })).data,
+});
 
 // Editing existing
 const isEditMode = computed(() => (props.id || 0) > 0);
@@ -235,6 +251,7 @@ watch(
   () => data.source,
   () => {
     reset();
+    setImageSource(data.source);
   },
   { immediate: true },
 );
@@ -325,6 +342,21 @@ onMounted(() => {
           field-name="groceryStores"
           label="Grocery Stores"
         />
+        <div class="g-col-12 g-col-md-6">
+          <ImageManager
+            v-if="isEditMode"
+            :owner-id="props.id"
+            :images="images"
+            :suggested-image="suggestedImage"
+            :pinned-image="pinnedImage"
+            :on-image-upload="uploadImage"
+            :on-image-delete="deleteImage"
+            :on-image-pin="pinImage"
+          />
+          <div v-else class="alert alert-secondary mb-0">
+            <strong>Note:</strong> You can upload images after saving.
+          </div>
+        </div>
         <EntityAuditInfo v-if="data.source.id" class="g-col-12" :entity="data.source" />
         <div v-if="data.source.recipes?.length" class="g-col-12 g-col-md-6">
           Used in recipes

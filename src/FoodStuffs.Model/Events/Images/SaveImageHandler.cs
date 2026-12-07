@@ -21,20 +21,16 @@ public class SaveImageHandler(FoodStuffsContext data, ILogger<SaveImageHandler> 
         // To change this, you will need both:
         // 1. a web.config with requestLimits maxAllowedContentLength="<byte size>"
         // 2. configure FormOptions in startup for options.MultipartBodyLengthLimit = <byte size>
-        // 3. edit the client-side upload validation in the RecipeEdit.vue file.
+        // 3. edit the client-side upload validation in the ImageManager.vue file.
 
-        var recipeResult = await data.Recipes
-            .TagWith(GetTag())
-            .AsSingleQuery()
-            .Include(x => x.Images)
-            .FirstOrDefaultAsync(r => r.Id == request.RecipeId, cancellationToken)
-            .MapAsync(Maybe.From)
-            .ToResultAsync(new RecipeNotFoundFailure());
+        var ownerResult = await FindOwnerAsync(request, cancellationToken);
 
-        if (recipeResult.IsFailed)
+        if (ownerResult.IsFailed)
         {
-            return Fail(recipeResult.Failures);
+            return Fail(ownerResult.Failures);
         }
+
+        var owner = ownerResult.Value;
 
         var compressResult = await CompressImageAsync(request, cancellationToken);
 
@@ -54,14 +50,51 @@ public class SaveImageHandler(FoodStuffsContext data, ILogger<SaveImageHandler> 
             }
         };
 
-        recipeResult.Value.Images.Add(image);
+        owner.Images.Add(image);
 
         await data.SaveChangesAsync(CancellationToken.None);
 
-        await searchIndex.UpdateAsync(SearchIndex.Recipes, recipeResult.Value.Id, CancellationToken.None);
+        if (owner.RecipeId.HasValue)
+        {
+            await searchIndex.UpdateAsync(SearchIndex.Recipes, owner.RecipeId.Value, CancellationToken.None);
+        }
 
         return Ok(EntityMessage.Create("Image uploaded.", image.FileName));
     }
+
+    private async Task<IResult<ImageOwner>> FindOwnerAsync(SaveImageRequest request, CancellationToken cancellationToken)
+    {
+        if (request.RecipeId.HasValue == request.GroceryItemId.HasValue)
+        {
+            return Result.Fail<ImageOwner>(new Failure("Specify either a recipe or a grocery item for the image.", "upload-file"));
+        }
+
+        if (request.RecipeId.HasValue)
+        {
+            var recipe = await data.Recipes
+                .TagWith(GetTag())
+                .AsSingleQuery()
+                .Include(x => x.Images)
+                .FirstOrDefaultAsync(r => r.Id == request.RecipeId, cancellationToken);
+
+            return recipe is null ?
+                Result.Fail<ImageOwner>(new RecipeNotFoundFailure()) :
+                Result.Ok(new ImageOwner(recipe.Images, recipe.Id));
+        }
+
+        var groceryItem = await data.GroceryItems
+            .TagWith(GetTag())
+            .AsSingleQuery()
+            .Include(x => x.Images)
+            .FirstOrDefaultAsync(g => g.Id == request.GroceryItemId, cancellationToken);
+
+        return groceryItem is null ?
+            Result.Fail<ImageOwner>(new GroceryItemNotFoundFailure()) :
+            Result.Ok(new ImageOwner(groceryItem.Images, null));
+    }
+
+    // RecipeId is set only for recipes, which have a search index to refresh.
+    private sealed record ImageOwner(List<Image> Images, int? RecipeId);
 
     private async Task<IResult<byte[]>> CompressImageAsync(SaveImageRequest request, CancellationToken cancellationToken)
     {

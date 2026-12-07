@@ -86,7 +86,7 @@ try
         .AddInterceptors(
             provider.GetRequiredService<AuditableSaveChangesInterceptor>(),
             provider.GetRequiredService<SoftDeletableSaveChangesInterceptor>())
-        // Images and meal plan relations are only reached through their recipe, so they are hidden along with it.
+        // Meal plan relations are only reached through their recipe, so they are hidden along with it.
         .ConfigureWarnings(warnings => warnings.Ignore(CoreEventId.PossibleIncorrectRequiredNavigationWithQueryFilterInteractionWarning)));
 
     services.AddScoped<IRecipeIndexService, RecipeIndexService>();

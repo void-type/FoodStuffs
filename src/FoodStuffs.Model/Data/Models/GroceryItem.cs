@@ -18,6 +18,14 @@ public class GroceryItem : IAuditable
 
     public DateTimeOffset ModifiedOn { get; set; }
 
+    public Image? DefaultImage => PinnedImage ?? Images.FirstOrDefault();
+
+    public int? PinnedImageId { get; set; }
+
+    public virtual Image? PinnedImage { get; set; }
+
+    public virtual List<Image> Images { get; } = [];
+
     public virtual List<StorageLocation> StorageLocations { get; } = [];
 
     public virtual List<GroceryStore> GroceryStores { get; } = [];

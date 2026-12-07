@@ -23,4 +23,8 @@ export default class GroceryItemGetResponse implements GetGroceryItemResponse {
   public storageLocations: string[] = [];
 
   public groceryStores: string[] = [];
+
+  public pinnedImage: string | null = null;
+
+  public images: string[] = [];
 }

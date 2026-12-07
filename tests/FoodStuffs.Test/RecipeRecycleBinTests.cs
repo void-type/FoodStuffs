@@ -332,6 +332,28 @@ public class RecipeRecycleBinTests
         Assert.True(deleteResult.IsFailed);
     }
 
+    [Fact]
+    public async Task Image_changes_are_not_found_for_recycled_recipes_from_a_fresh_contextAsync()
+    {
+        await using var seedContext = Deps.FoodStuffsContext("recycled recipe images").Seed();
+
+        var recipe = seedContext.Recipes.Include(r => r.Images).First(r => r.Name == "Cheeseburger");
+        var fileName = recipe.Images.First().FileName;
+
+        await DeleteAsync(seedContext, recipe.Id);
+
+        // A new context doesn't have the recipe tracked, so only the query filter hides it.
+        await using var context = Deps.FoodStuffsContext("recycled recipe images");
+
+        var indexService = Substitute.For<ISearchIndexService>();
+
+        var pinResult = await new PinImageHandler(context, indexService).Handle(new PinImageRequest(fileName));
+        var deleteResult = await new DeleteImageHandler(context, indexService).Handle(new DeleteImageRequest(fileName));
+
+        Assert.True(pinResult.IsFailed);
+        Assert.True(deleteResult.IsFailed);
+    }
+
     private static async Task DeleteAsync(FoodStuffs.Model.Data.FoodStuffsContext context, int recipeId)
     {
         var result = await new DeleteRecipeHandler(context, Substitute.For<ISearchIndexService>())

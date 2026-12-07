@@ -10,4 +10,6 @@ public record GetGroceryItemResponse(
     DateTimeOffset ModifiedOn,
     List<GetGroceryItemResponseRecipe> Recipes,
     List<string> StorageLocations,
-    List<string> GroceryStores);
+    List<string> GroceryStores,
+    List<string> Images,
+    string? PinnedImage);
