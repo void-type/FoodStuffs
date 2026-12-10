@@ -1,6 +1,5 @@
 ﻿using FoodStuffs.Model.Data;
 using FoodStuffs.Model.Data.Models;
-using FoodStuffs.Web.Auth;
 using Microsoft.Extensions.Time.Testing;
 using VoidCore.EntityFramework;
 using VoidCore.Model.Auth;
@@ -15,7 +14,7 @@ public static class Deps
 {
     static Deps()
     {
-        CurrentUserAccessor = new SingleUserAccessor();
+        CurrentUserAccessor = new TestUserAccessor();
 
         Early = new DateTimeOffset(2001, 1, 1, 11, 11, 11, TimeSpan.Zero);
         Late = new DateTimeOffset(2002, 2, 2, 22, 22, 22, TimeSpan.Zero);

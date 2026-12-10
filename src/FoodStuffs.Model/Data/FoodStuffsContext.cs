@@ -25,6 +25,8 @@ public class FoodStuffsContext : DbContext
     public virtual DbSet<GroceryItem> GroceryItems { get; set; } = null!;
     public virtual DbSet<StorageLocation> StorageLocations { get; set; } = null!;
     public virtual DbSet<GroceryStore> GroceryStores { get; set; } = null!;
+    public virtual DbSet<AppUser> AppUsers { get; set; } = null!;
+    public virtual DbSet<ApiKey> ApiKeys { get; set; } = null!;
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {

@@ -27,6 +27,45 @@ export interface ProblemDetails {
   [key: string]: any;
 }
 
+export interface ListApiKeysResponse {
+  /** @format int32 */
+  id?: number;
+  name?: string;
+  keyPrefix?: string;
+  createdBy?: string;
+  /** @format date-time */
+  createdOn?: string;
+  /** @format date-time */
+  lastUsedOn?: string | null;
+}
+
+/** The only time the full key is available. Only its hash is stored. */
+export interface CreateApiKeyResponse {
+  /** @format int32 */
+  id?: number;
+  message?: string;
+  key?: string;
+}
+
+export interface CreateApiKeyRequest {
+  name?: string;
+}
+
+/** A UI-friendly message and the Id of the entity that was affected during an event. */
+export type EntityMessageOfInteger = UserMessage & {
+  /**
+   * The Id of the entity affected during an event.
+   * @format int32
+   */
+  id?: number;
+};
+
+/** A UI-friendly message. */
+export interface UserMessage {
+  /** The UI-friendly message. */
+  message?: string;
+}
+
 /** Information for bootstrapping a web client. */
 export interface WebClientInfo {
   /** The value of the header antiforgery token */
@@ -55,12 +94,6 @@ export interface AppVersion {
   /** @format date-time */
   gitCommitDate?: string;
   assemblyConfiguration?: string;
-}
-
-/** A UI-friendly message. */
-export interface UserMessage {
-  /** The UI-friendly message. */
-  message?: string;
 }
 
 /** A set of items. Can optionally by a page of a full set. */
@@ -123,15 +156,6 @@ export interface GetCategoryResponseRecipe {
   slug?: string;
   image?: string | null;
 }
-
-/** A UI-friendly message and the Id of the entity that was affected during an event. */
-export type EntityMessageOfInteger = UserMessage & {
-  /**
-   * The Id of the entity affected during an event.
-   * @format int32
-   */
-  id?: number;
-};
 
 export interface SaveCategoryRequest {
   /** @format int32 */
@@ -797,6 +821,29 @@ export interface SaveStorageLocationRequest {
   name?: string;
 }
 
+export interface ListUsersResponse {
+  /** @format int32 */
+  id?: number;
+  email?: string;
+  displayName?: string | null;
+  /** @format date-time */
+  lastSignInOn?: string | null;
+}
+
+export interface SaveUserRequest {
+  /** @format int32 */
+  id?: number;
+  email?: string;
+}
+
+export interface ApiKeysDeleteParams {
+  /**
+   * The ID of the API key
+   * @format int32
+   */
+  id: number;
+}
+
 export interface CategoriesListParams {
   /** Name contains (case-insensitive) */
   name?: string | null;
@@ -1214,6 +1261,14 @@ export interface StorageLocationsGetParams {
 export interface StorageLocationsDeleteParams {
   /**
    * The ID of the storage location
+   * @format int32
+   */
+  id: number;
+}
+
+export interface UsersDeleteParams {
+  /**
+   * The ID of the user
    * @format int32
    */
   id: number;

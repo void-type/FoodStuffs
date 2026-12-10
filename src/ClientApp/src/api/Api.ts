@@ -8,10 +8,13 @@
  */
 
 import type {AddCategoryToAllRecipesRequest,
+  ApiKeysDeleteParams,
   AppVersion,
   CategoriesDeleteParams,
   CategoriesGetParams,
   CategoriesListParams,
+  CreateApiKeyRequest,
+  CreateApiKeyResponse,
   EntityMessageOfInteger,
   EntityMessageOfString,
   EntityResponseOfGetMealPlanResponse,
@@ -40,7 +43,9 @@ import type {AddCategoryToAllRecipesRequest,
   ImagesGetParams,
   ImagesPinParams,
   ImagesUploadParams,
+  ListApiKeysResponse,
   ListDeletedRecipesResponse,
+  ListUsersResponse,
   MealPlansAddRecipeParams,
   MealPlansDeleteParams,
   MealPlansGetParams,
@@ -61,12 +66,14 @@ import type {AddCategoryToAllRecipesRequest,
   SaveMealPlanRequest,
   SaveRecipeRequest,
   SaveStorageLocationRequest,
+  SaveUserRequest,
   SearchGroceryItemsResponse,
   SearchRecipesResponse,
   StorageLocationsDeleteParams,
   StorageLocationsGetParams,
   StorageLocationsListParams,
   UserMessage,
+  UsersDeleteParams,
   ValidationProblemDetails,
   WebClientInfo,} from "./data-contracts";
 import { ContentType, HttpClient } from "./http-client";
@@ -75,6 +82,71 @@ import type { RequestParams } from "./http-client";
 export class Api<
   SecurityDataType = unknown,
 > extends HttpClient<SecurityDataType> {
+  /**
+   * No description
+   *
+   * @tags ApiKeys
+   * @name ApiKeysList
+   * @summary List all API keys. The keys themselves can't be retrieved, only their names and prefixes.
+   * @request GET:/api/api-keys
+   * @response `200` `(ListApiKeysResponse)[]`
+   * @response `400` `ValidationProblemDetails`
+   * @response `500` `ProblemDetails`
+   */
+  apiKeysList = (params: RequestParams = {}) =>
+    this.request<
+      ListApiKeysResponse[],
+      ValidationProblemDetails | ProblemDetails
+    >({
+      path: `/api/api-keys`,
+      method: "GET",
+      format: "json",
+      ...params,
+    });
+  /**
+   * No description
+   *
+   * @tags ApiKeys
+   * @name ApiKeysCreate
+   * @summary Create an API key. The response has the only copy of the key.
+   * @request POST:/api/api-keys
+   * @response `200` `CreateApiKeyResponse`
+   * @response `400` `ValidationProblemDetails`
+   * @response `500` `ProblemDetails`
+   */
+  apiKeysCreate = (data: CreateApiKeyRequest, params: RequestParams = {}) =>
+    this.request<
+      CreateApiKeyResponse,
+      ValidationProblemDetails | ProblemDetails
+    >({
+      path: `/api/api-keys`,
+      method: "POST",
+      body: data,
+      type: ContentType.Json,
+      format: "json",
+      ...params,
+    });
+  /**
+   * No description
+   *
+   * @tags ApiKeys
+   * @name ApiKeysDelete
+   * @summary Delete an API key. Callers using it stop working immediately.
+   * @request DELETE:/api/api-keys/{id}
+   * @response `200` `EntityMessageOfInteger`
+   * @response `400` `ValidationProblemDetails`
+   * @response `500` `ProblemDetails`
+   */
+  apiKeysDelete = ({ id }: ApiKeysDeleteParams, params: RequestParams = {}) =>
+    this.request<
+      EntityMessageOfInteger,
+      ValidationProblemDetails | ProblemDetails
+    >({
+      path: `/api/api-keys/${id}`,
+      method: "DELETE",
+      format: "json",
+      ...params,
+    });
   /**
    * No description
    *
@@ -1116,6 +1188,71 @@ export class Api<
       ValidationProblemDetails | ProblemDetails
     >({
       path: `/api/storage-locations/${id}`,
+      method: "DELETE",
+      format: "json",
+      ...params,
+    });
+  /**
+   * No description
+   *
+   * @tags Users
+   * @name UsersList
+   * @summary List all users.
+   * @request GET:/api/users
+   * @response `200` `(ListUsersResponse)[]`
+   * @response `400` `ValidationProblemDetails`
+   * @response `500` `ProblemDetails`
+   */
+  usersList = (params: RequestParams = {}) =>
+    this.request<
+      ListUsersResponse[],
+      ValidationProblemDetails | ProblemDetails
+    >({
+      path: `/api/users`,
+      method: "GET",
+      format: "json",
+      ...params,
+    });
+  /**
+   * No description
+   *
+   * @tags Users
+   * @name UsersSave
+   * @summary Save a user. Will update if found, otherwise a new user will be created.
+   * @request POST:/api/users
+   * @response `200` `EntityMessageOfInteger`
+   * @response `400` `ValidationProblemDetails`
+   * @response `500` `ProblemDetails`
+   */
+  usersSave = (data: SaveUserRequest, params: RequestParams = {}) =>
+    this.request<
+      EntityMessageOfInteger,
+      ValidationProblemDetails | ProblemDetails
+    >({
+      path: `/api/users`,
+      method: "POST",
+      body: data,
+      type: ContentType.Json,
+      format: "json",
+      ...params,
+    });
+  /**
+   * No description
+   *
+   * @tags Users
+   * @name UsersDelete
+   * @summary Delete a user. The last user can't be deleted.
+   * @request DELETE:/api/users/{id}
+   * @response `200` `EntityMessageOfInteger`
+   * @response `400` `ValidationProblemDetails`
+   * @response `500` `ProblemDetails`
+   */
+  usersDelete = ({ id }: UsersDeleteParams, params: RequestParams = {}) =>
+    this.request<
+      EntityMessageOfInteger,
+      ValidationProblemDetails | ProblemDetails
+    >({
+      path: `/api/users/${id}`,
       method: "DELETE",
       format: "json",
       ...params,

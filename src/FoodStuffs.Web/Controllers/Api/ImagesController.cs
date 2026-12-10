@@ -29,9 +29,10 @@ public class ImagesController : ApiControllerBase
 
         return await getHandler
             .Handle(request, cancellationToken)
-            // Image file names are unique (GUID-based) and are never modified in place, so successful
-            // responses can be cached by browsers and proxies indefinitely.
-            .TeeOnSuccessAsync(() => Response.Headers.CacheControl = "public, max-age=31536000, immutable")
+            // Image file names are unique (GUID-based) and are never modified in place, so successful responses can be cached
+            // indefinitely. They are private because the images are only for signed-in users, and a shared cache would serve a
+            // stored copy without checking.
+            .TeeOnSuccessAsync(() => Response.Headers.CacheControl = "private, max-age=31536000, immutable")
             .MapAsync(HttpResponder.RespondWithInlineFile);
     }
 

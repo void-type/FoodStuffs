@@ -1,0 +1,21 @@
+@using FoodStuffs.Web.Auth
+@using VoidCore.AspNet.Configuration
+@inject WebApplicationSettings appConfig
+@model AuthMessageViewModel
+@{
+    ViewData["Title"] = $"{Model.Title} | {appConfig.Name}";
+}
+
+@section Style
+{
+    <link rel="stylesheet" href="~/css/tiny-static.css" />
+}
+
+<main class="text-center">
+    <h1>@Model.Title</h1>
+    <h2>@Model.Description</h2>
+    @if(Model.ShowSignIn)
+    {
+        <p><a href="/auth/login?prompt=select_account">Sign in</a></p>
+    }
+</main>
