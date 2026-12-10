@@ -1,6 +1,8 @@
-﻿using FoodStuffs.Model.Data;
+﻿using FoodStuffs.Model.Auth;
+using FoodStuffs.Model.Data;
 using FoodStuffs.Model.Events.Recipes;
 using FoodStuffs.Model.HomeAssistant;
+using FoodStuffs.Model.Identity;
 using FoodStuffs.Model.ImageCompression;
 using FoodStuffs.Model.RecycleBin;
 using FoodStuffs.Model.Search;
@@ -14,6 +16,7 @@ using Microsoft.EntityFrameworkCore.Diagnostics;
 using Serilog;
 using System.Globalization;
 using System.Net.Http.Headers;
+using VoidCore.AspNet.Auth;
 using VoidCore.AspNet.ClientApp;
 using VoidCore.AspNet.Configuration;
 using VoidCore.AspNet.Health;
@@ -55,14 +58,28 @@ try
     services.AddSettingsSingleton<SearchSettings>(config, true).Validate();
     services.AddSettingsSingleton<HomeAssistantSettings>(config);
 
+    // Authentication must be configured on purpose: either a provider or an explicit Disabled. A missing section stops the app from starting.
+    var authenticationSettings = services.AddSettingsSingleton<AuthenticationSettings>(config);
+
+    // The section is optional because an app with no policies only needs a signed-in user.
+    var authorizationSettings = config.GetSection("Authorization").Get<AuthorizationSettings>() ?? new();
+    services.AddSingleton(authorizationSettings);
+
+    if (authenticationSettings.Disabled)
+    {
+        Log.Warning("Authentication is disabled. Every request acts as {User} with every role.", authenticationSettings.DisabledUserEmail);
+    }
+
     // Infrastructure
     services.AddControllers();
     services.AddSpaSecurityServices(env);
     services.AddApiProblemDetails();
     services.AddSwagger(env);
 
-    // Authorization
-    services.AddSingleton<ICurrentUserAccessor, SingleUserAccessor>();
+    // Authentication and authorization
+    services.AddScoped<IAuthUserStore, AppUserAuthStore>();
+    services.AddScoped<IApiKeyStore, ApiKeyStore>();
+    services.AddAppAuthentication(env, authenticationSettings, authorizationSettings);
 
     // Dependencies
     services.AddHttpContextAccessor();
@@ -136,19 +153,24 @@ try
         await scope.ServiceProvider.GetRequiredService<FoodStuffsContext>().Database.MigrateAsync();
     }
 
+    await app.EnsureBootstrapUsersAsync();
+
     // Middleware pipeline
     app.UseAlwaysOnShortCircuit();
     app.UseSpaExceptionPage(env);
     app.UseSecureTransport(env);
     app.UseSecurityHeaders(env, config);
-    app.MapStaticAssets();
+    // The sign-in and signed-out pages need the styles before anyone is signed in.
+    app.MapStaticAssets().AllowAnonymous();
     app.UseRouting();
     app.UseRequestLoggingScope();
     app.UseSerilogRequestLogging();
+    app.UseAuthentication();
+    app.UseAuthorization();
     app.UseCurrentUserLogging();
     app.UseSwaggerAndUi();
-    // TODO: Details are shown to everyone until the app has authentication. Then use HealthCheckDetails.AuthenticatedUsers.
-    app.MapHealthEndpoint(includeDetails: HealthCheckDetails.Everyone);
+    // Anyone can see if the app is up. Details are only for signed-in users.
+    app.MapHealthEndpoint(includeDetails: HealthCheckDetails.AuthenticatedUsers).AllowAnonymous();
     app.UseSpaEndpoints();
 
     Log.Information("Starting host.");

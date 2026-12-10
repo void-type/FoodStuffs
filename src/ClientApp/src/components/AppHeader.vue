@@ -1,6 +1,7 @@
 <script lang="ts" setup>
 import type { HttpResponse } from '@/api/http-client';
 import { FontAwesomeIcon } from '@fortawesome/vue-fontawesome';
+import { Dropdown } from 'bootstrap';
 import { storeToRefs } from 'pinia';
 import { ref } from 'vue';
 import logoSvg from '@/img/logo.svg';
@@ -16,6 +17,20 @@ const { applicationName, user, useDarkMode } = storeToRefs(appStore);
 const api = ApiHelper.client;
 
 const isRebuilding = ref(false);
+const userMenuToggle = ref<HTMLElement | null>(null);
+
+// The menu stays open when clicked inside so the dark mode switch can be toggled, so links close it themselves.
+function closeUserMenu() {
+  if (userMenuToggle.value) {
+    Dropdown.getOrCreateInstance(userMenuToggle.value).hide();
+  }
+}
+
+async function signOut() {
+  if (!await ApiHelper.signOut()) {
+    messageStore.setErrorMessage('Signing out failed. Reload the page and try again.');
+  }
+}
 
 async function rebuildSearch() {
   try {
@@ -66,6 +81,7 @@ const searchText = ref('');
         <ul class="navbar-nav">
           <li class="nav-item dropdown">
             <a
+              ref="userMenuToggle"
               role="button"
               aria-haspopup="true"
               aria-expanded="false"
@@ -107,6 +123,22 @@ const searchText = ref('');
                 <button class="btn btn-secondary" :disabled="isRebuilding" @click="rebuildSearch">
                   <FontAwesomeIcon icon="fa-rotate-right" />
                   {{ isRebuilding ? 'Rebuilding...' : 'Rebuild index' }}
+                </button>
+              </li>
+              <li><hr class="dropdown-divider"></li>
+              <li>
+                <router-link :to="{ name: 'userList' }" class="dropdown-item" @click="closeUserMenu">
+                  Users
+                </router-link>
+              </li>
+              <li>
+                <router-link :to="{ name: 'apiKeyList' }" class="dropdown-item" @click="closeUserMenu">
+                  API keys
+                </router-link>
+              </li>
+              <li>
+                <button type="button" class="dropdown-item" @click="signOut()">
+                  <FontAwesomeIcon icon="fa-right-from-bracket" /> Sign out
                 </button>
               </li>
             </ul>

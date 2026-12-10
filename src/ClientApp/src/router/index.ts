@@ -219,6 +219,18 @@ const router = createRouter({
           component: () => import('@/pages/RecycleBinPage.vue'),
         },
         {
+          path: 'users',
+          name: 'userList',
+          meta: { title: 'Users' },
+          component: () => import('@/pages/UserListPage.vue'),
+        },
+        {
+          path: 'api-keys',
+          name: 'apiKeyList',
+          meta: { title: 'API Keys' },
+          component: () => import('@/pages/ApiKeyListPage.vue'),
+        },
+        {
           path: 'grocery-items',
           meta: { title: 'Grocery Items' },
           children: [
