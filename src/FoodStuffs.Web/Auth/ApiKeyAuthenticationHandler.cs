@@ -1,4 +1,4 @@
-using FoodStuffs.Model.Auth;
+﻿using FoodStuffs.Model.Auth;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.Extensions.Options;
 using System.Text.Encodings.Web;

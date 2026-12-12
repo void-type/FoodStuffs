@@ -134,6 +134,35 @@
       }
     },
     {
+      "label": "e2e",
+      "command": "./tests/e2e/run.ps1",
+      "type": "shell",
+      "presentation": {
+        "echo": true,
+        "reveal": "always",
+        "focus": false,
+        "panel": "shared",
+        "showReuseMessage": true,
+        "clear": false,
+        "group": "build"
+      }
+    },
+    {
+      "label": "e2e-suite",
+      "command": "./tests/e2e/run.ps1",
+      "args": ["-Suite", "${input:e2eSuite}", "-Only", "'${input:e2eOnly}'"],
+      "type": "shell",
+      "presentation": {
+        "echo": true,
+        "reveal": "always",
+        "focus": false,
+        "panel": "shared",
+        "showReuseMessage": true,
+        "clear": false,
+        "group": "build"
+      }
+    },
+    {
       "label": "watch-test-server",
       "command": "./watchTestServer.ps1",
       "options": {
@@ -328,6 +357,19 @@
     {
       "id": "migrationName",
       "description": "Migration name",
+      "default": "",
+      "type": "promptString"
+    },
+    {
+      "id": "e2eSuite",
+      "description": "E2E suite",
+      "default": "guard",
+      "type": "pickString",
+      "options": ["guard", "images", "shortcut", "tags", "lists", "fields"]
+    },
+    {
+      "id": "e2eOnly",
+      "description": "Only these entities (comma-separated, blank for all). See tests/e2e/README.md",
       "default": "",
       "type": "promptString"
     }

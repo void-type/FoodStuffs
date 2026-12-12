@@ -1,4 +1,4 @@
-namespace FoodStuffs.Model.Auth;
+﻿namespace FoodStuffs.Model.Auth;
 
 /// <summary>
 /// The application's list of people who may sign in. The identity provider proves who someone is and this decides whether they have access.

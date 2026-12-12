@@ -1,4 +1,4 @@
-namespace FoodStuffs.Model.Auth;
+﻿namespace FoodStuffs.Model.Auth;
 
 /// <summary>
 /// The identity an OpenID Connect provider asserted for a sign-in.

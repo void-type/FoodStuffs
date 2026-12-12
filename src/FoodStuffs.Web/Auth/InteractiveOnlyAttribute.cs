@@ -1,4 +1,4 @@
-using VoidCore.AspNet.Auth;
+﻿using VoidCore.AspNet.Auth;
 
 namespace FoodStuffs.Web.Auth;
 

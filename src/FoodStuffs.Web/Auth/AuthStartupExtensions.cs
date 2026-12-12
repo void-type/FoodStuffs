@@ -1,4 +1,4 @@
-using FoodStuffs.Model.Auth;
+﻿using FoodStuffs.Model.Auth;
 using Microsoft.AspNetCore.Antiforgery;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.DataProtection;

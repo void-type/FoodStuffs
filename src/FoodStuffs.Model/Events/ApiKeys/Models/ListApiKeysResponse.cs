@@ -1,4 +1,4 @@
-namespace FoodStuffs.Model.Events.ApiKeys.Models;
+﻿namespace FoodStuffs.Model.Events.ApiKeys.Models;
 
 public record ListApiKeysResponse(
     int Id,

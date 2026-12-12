@@ -1,4 +1,4 @@
-using FoodStuffs.Model.Events.Users.Models;
+﻿using FoodStuffs.Model.Events.Users.Models;
 using System.Net.Mail;
 using VoidCore.Model.Functional;
 using VoidCore.Model.RuleValidator;

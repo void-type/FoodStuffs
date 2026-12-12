@@ -1,4 +1,4 @@
-using FoodStuffs.Model.Auth;
+﻿using FoodStuffs.Model.Auth;
 using FoodStuffs.Model.Data;
 using FoodStuffs.Model.Data.Models;
 using FoodStuffs.Model.Events.Users.Models;

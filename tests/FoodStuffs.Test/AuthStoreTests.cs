@@ -1,4 +1,4 @@
-using FoodStuffs.Model.Auth;
+﻿using FoodStuffs.Model.Auth;
 using FoodStuffs.Model.Identity;
 using Microsoft.EntityFrameworkCore;
 using Xunit;

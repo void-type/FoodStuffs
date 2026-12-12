@@ -1,4 +1,4 @@
-namespace FoodStuffs.Web.Auth;
+﻿namespace FoodStuffs.Web.Auth;
 
 /// <summary>
 /// Authentication settings from the "Authentication" configuration section. Works with any OpenID Connect provider that publishes a discovery document.

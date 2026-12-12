@@ -1,4 +1,4 @@
-namespace FoodStuffs.Model.Events.Users.Models;
+﻿namespace FoodStuffs.Model.Events.Users.Models;
 
 public record SaveUserRequest(
     int Id,

@@ -1,4 +1,4 @@
-using FoodStuffs.Model.Events.ApiKeys.Models;
+﻿using FoodStuffs.Model.Events.ApiKeys.Models;
 using VoidCore.Model.Functional;
 using VoidCore.Model.RuleValidator;
 
