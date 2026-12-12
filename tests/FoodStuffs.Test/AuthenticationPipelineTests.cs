@@ -1,4 +1,4 @@
-using FoodStuffs.Model.Auth;
+﻿using FoodStuffs.Model.Auth;
 using FoodStuffs.Web.Auth;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.OpenIdConnect;

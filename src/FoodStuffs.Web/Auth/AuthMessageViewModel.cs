@@ -1,4 +1,4 @@
-namespace FoodStuffs.Web.Auth;
+﻿namespace FoodStuffs.Web.Auth;
 
 public class AuthMessageViewModel
 {

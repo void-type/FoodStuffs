@@ -1,4 +1,4 @@
-using FoodStuffs.Model.Auth;
+﻿using FoodStuffs.Model.Auth;
 using System.Security.Claims;
 
 namespace FoodStuffs.Web.Auth;

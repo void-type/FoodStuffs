@@ -1,4 +1,4 @@
-namespace FoodStuffs.Model.Auth;
+﻿namespace FoodStuffs.Model.Auth;
 
 /// <summary>
 /// A person who is allowed to sign in to the application.

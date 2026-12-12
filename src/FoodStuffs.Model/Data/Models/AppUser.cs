@@ -1,4 +1,4 @@
-using VoidCore.Model.Data;
+﻿using VoidCore.Model.Data;
 
 namespace FoodStuffs.Model.Data.Models;
 

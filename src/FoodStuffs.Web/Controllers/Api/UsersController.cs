@@ -1,4 +1,4 @@
-using FoodStuffs.Model.Events.Users;
+﻿using FoodStuffs.Model.Events.Users;
 using FoodStuffs.Model.Events.Users.Models;
 using FoodStuffs.Web.Auth;
 using Microsoft.AspNetCore.Mvc;

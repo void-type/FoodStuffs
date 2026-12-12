@@ -1,4 +1,4 @@
-using VoidCore.Model.Functional;
+﻿using VoidCore.Model.Functional;
 
 namespace FoodStuffs.Model.Events;
 

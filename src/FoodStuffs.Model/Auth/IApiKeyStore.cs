@@ -1,4 +1,4 @@
-namespace FoodStuffs.Model.Auth;
+﻿namespace FoodStuffs.Model.Auth;
 
 /// <summary>
 /// The application's API keys. Only hashes are stored, so a key can't be read back after it is created.

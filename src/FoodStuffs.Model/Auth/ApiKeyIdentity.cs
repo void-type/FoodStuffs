@@ -1,4 +1,4 @@
-namespace FoodStuffs.Model.Auth;
+﻿namespace FoodStuffs.Model.Auth;
 
 /// <summary>
 /// The identity of a caller that authenticated with an API key.
