@@ -613,7 +613,7 @@ watch(
         </div>
         <table
           v-if="(listResponse.items?.length || 0) > 0"
-          class="table table-grocery-items align-middle mt-4" :class="{ 'table-dark': useDarkMode }"
+          class="table table-grocery-items align-middle mt-3" :class="{ 'table-dark': useDarkMode }"
         >
           <thead>
             <tr>

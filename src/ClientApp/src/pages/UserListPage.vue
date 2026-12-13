@@ -146,7 +146,7 @@ onMounted(getUsers);
     <p class="text-muted">
       Anyone listed here can sign in and use the app. Add the email they sign in with.
     </p>
-    <div class="mt-4">
+    <div class="mt-3">
       <button
         class="btn btn-primary"
         :disabled="!data.hasDirtyUsers"

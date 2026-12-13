@@ -204,7 +204,7 @@ watch(
     </div>
     <table
       v-if="(listResponse.items?.length || 0) > 0"
-      class="table mt-4" :class="{ 'table-dark': useDarkMode }"
+      class="table mt-3" :class="{ 'table-dark': useDarkMode }"
     >
       <thead>
         <tr>

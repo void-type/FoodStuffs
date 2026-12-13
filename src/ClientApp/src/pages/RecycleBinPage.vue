@@ -133,7 +133,7 @@ fetchDeletedRecipes();
     </div>
     <table
       v-if="recipes.length > 0"
-      class="table mt-4" :class="{ 'table-dark': useDarkMode }"
+      class="table mt-3" :class="{ 'table-dark': useDarkMode }"
     >
       <thead>
         <tr>
