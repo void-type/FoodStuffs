@@ -138,6 +138,9 @@ public static partial class AuthenticationEvents
 
         LogSignedIn(logger, user.Email);
         context.Principal = AuthPrincipalFactory.CreateForUser(user);
+
+        // Persistent user logins across browser sessions
+        context.Properties!.IsPersistent = true;
     }
 
     private static Task OnRemoteFailure(RemoteFailureContext context)
