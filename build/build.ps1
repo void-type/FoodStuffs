@@ -75,10 +75,11 @@ try {
     $formatOutput | Write-Host
 
     if ($formatExitCode -ne 0) {
-      # Don't stop for obsolete (S1133) and TODO (S1135) warnings
+      # Don't stop for obsolete (S1133) and TODO (S1135) warnings, as long as they are what made the check fail.
+      $formatTolerated = $formatOutput | Where-Object { $_ -match 'S1133|S1135' }
       $formatErrors = $formatOutput | Where-Object { -not [string]::IsNullOrWhiteSpace($_) -and $_ -notmatch 'S1133|S1135' }
 
-      if ($formatErrors) {
+      if ($formatErrors -or -not $formatTolerated) {
         Write-Host "Formatting errors found. Please run 'dotnet format' to fix them."
         exit 1
       }
