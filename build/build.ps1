@@ -69,16 +69,16 @@ try {
   Set-Location -Path $projectRoot
 
   if (-not $SkipFormat) {
-    $formatOutput = dotnet format --verify-no-changes
-    Write-Host $formatOutput
+    # The report goes to stderr, so capture both streams.
+    $formatOutput = dotnet format --verify-no-changes 2>&1 | ForEach-Object { $_.ToString() }
+    $formatExitCode = $LASTEXITCODE
+    $formatOutput | Write-Host
 
-    if ($LASTEXITCODE -ne 0) {
-      # Don't stop for obsolete warnings
-      $formatOutput = $formatOutput -replace '.*S1133.*', ''
-      # Don't stop for  TODO warnings
-      $formatOutput = $formatOutput -replace '.*S1135.*', ''
+    if ($formatExitCode -ne 0) {
+      # Don't stop for obsolete (S1133) and TODO (S1135) warnings
+      $formatErrors = $formatOutput | Where-Object { -not [string]::IsNullOrWhiteSpace($_) -and $_ -notmatch 'S1133|S1135' }
 
-      if (-not [string]::IsNullOrWhiteSpace($formatOutput)) {
+      if ($formatErrors) {
         Write-Host "Formatting errors found. Please run 'dotnet format' to fix them."
         exit 1
       }
