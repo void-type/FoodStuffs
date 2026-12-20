@@ -9,7 +9,7 @@ using VoidCore.Model.RuleValidator;
 
 namespace FoodStuffs.Model.Events.Users;
 
-public class SaveUserHandler(FoodStuffsContext data, SaveUserRequestValidator validator) : CustomEventHandlerAbstract<SaveUserRequest, EntityMessage<int>>
+public class SaveUserHandler(FoodStuffsContext data, SaveUserRequestValidator validator, BootstrapUsers bootstrapUsers) : CustomEventHandlerAbstract<SaveUserRequest, EntityMessage<int>>
 {
     public override async Task<IResult<EntityMessage<int>>> Handle(SaveUserRequest request, CancellationToken cancellationToken = default)
     {
@@ -55,6 +55,11 @@ public class SaveUserHandler(FoodStuffsContext data, SaveUserRequestValidator va
             // A different email is a different person, so the provider identity they were bound to no longer applies.
             if (!string.Equals(user.Email, email, StringComparison.Ordinal))
             {
+                if (bootstrapUsers.Contains(user.Email))
+                {
+                    return Fail(new Failure($"{user.Email} can't be changed because it's in the Authentication:BootstrapEmails setting. Remove it there and restart the app first.", "email"));
+                }
+
                 user.ExternalIssuer = null;
                 user.ExternalSubject = null;
                 user.DisplayName = null;

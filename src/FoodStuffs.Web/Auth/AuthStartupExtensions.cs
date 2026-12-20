@@ -26,6 +26,7 @@ public static class AuthStartupExtensions
 
         // The handlers and controller read these, so the instances passed in are the ones registered.
         services.TryAddSingleton(settings);
+        services.AddSingleton(new BootstrapUsers(settings.BootstrapEmails));
         services.TryAddSingleton(authorizationSettings);
         services.AddMemoryCache();
         services.TryAddSingleton<IUserNameFormatStrategy, EmailUserNameFormatStrategy>();

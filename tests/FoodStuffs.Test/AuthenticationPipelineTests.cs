@@ -5,13 +5,19 @@ using Microsoft.AspNetCore.Authentication.OpenIdConnect;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Hosting;
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.ApplicationParts;
+using Microsoft.AspNetCore.Mvc.Infrastructure;
 using Microsoft.AspNetCore.TestHost;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.IdentityModel.Protocols;
 using Microsoft.IdentityModel.Protocols.OpenIdConnect;
+using System.IdentityModel.Tokens.Jwt;
 using System.Net;
+using System.Reflection;
+using System.Security.Claims;
 using VoidCore.AspNet.Auth;
 using VoidCore.AspNet.Routing;
 using VoidCore.AspNet.Security;
@@ -108,6 +114,38 @@ public class AuthenticationPipelineTests
     }
 
     [Fact]
+    public async Task A_user_who_is_added_back_to_the_list_is_accepted_right_away()
+    {
+        var store = new FakeAuthStore();
+        using var client = await CreateClient(EnabledSettings(TimeSpan.FromMinutes(1)), store);
+        var cookie = await SignIn(client, "jeff@example.com");
+
+        store.Emails.Clear();
+        var removed = await Send(client, HttpMethod.Get, "/api/auth-test/me", cookie: cookie);
+        store.Emails.Add("jeff@example.com");
+        var addedBack = await Send(client, HttpMethod.Get, "/api/auth-test/me", cookie: cookie);
+
+        Assert.Equal(HttpStatusCode.Unauthorized, removed.StatusCode);
+        Assert.Equal(HttpStatusCode.OK, addedBack.StatusCode);
+    }
+
+    [Fact]
+    public async Task The_denied_page_shows_the_denied_email_but_not_text_from_the_url()
+    {
+        using var client = await CreateClient(EnabledSettings());
+
+        var denial = await client.GetAsync(new Uri("/provider-callback?email=stranger@example.com", UriKind.Relative));
+        var cookie = denial.Headers.GetValues("Set-Cookie").Single().Split(';')[0];
+        var denied = await Send(client, HttpMethod.Get, "/auth/denied", cookie: cookie);
+        var crafted = await client.GetAsync(new Uri("/auth/denied?email=Call-555-0100", UriKind.Relative));
+
+        Assert.Equal("/auth/denied", denial.Headers.Location?.ToString());
+        Assert.Contains("stranger@example.com", await denied.Content.ReadAsStringAsync(), StringComparison.Ordinal);
+        Assert.Equal(HttpStatusCode.OK, crafted.StatusCode);
+        Assert.DoesNotContain("555-0100", await crafted.Content.ReadAsStringAsync(), StringComparison.Ordinal);
+    }
+
+    [Fact]
     public void Authentication_that_is_neither_configured_nor_disabled_fails_to_start()
     {
         var exception = Assert.Throws<InvalidOperationException>(() => new AuthenticationSettings { ClientId = "id" }.Validate());
@@ -117,14 +155,14 @@ public class AuthenticationPipelineTests
         Assert.Contains("Disabled", exception.Message, StringComparison.Ordinal);
     }
 
-    private static AuthenticationSettings EnabledSettings()
+    private static AuthenticationSettings EnabledSettings(TimeSpan userRefreshInterval = default)
     {
         return new AuthenticationSettings
         {
             Authority = "https://idp.example.com",
             ClientId = "id",
             ClientSecret = "secret",
-            UserRefreshInterval = TimeSpan.Zero,
+            UserRefreshInterval = userRefreshInterval,
         };
     }
 
@@ -170,7 +208,10 @@ public class AuthenticationPipelineTests
     private static void ConfigureServices(IHostEnvironment environment, IServiceCollection services, AuthenticationSettings settings, FakeAuthStore store)
     {
         services.AddSpaSecurityServices(environment);
-        services.AddControllers().AddApplicationPart(typeof(AuthenticationPipelineTests).Assembly);
+        services.AddControllers()
+            .AddApplicationPart(typeof(AuthenticationPipelineTests).Assembly)
+            .ConfigureApplicationPartManager(manager => manager.ApplicationParts.Add(new AuthControllerPart()));
+        services.AddSingleton<IActionResultExecutor<ViewResult>, DescriptionViewExecutor>();
         services.AddSingleton<IAuthUserStore>(store);
         services.AddSingleton<IApiKeyStore>(store);
         services.AddAppAuthentication(environment, settings, new AuthorizationSettings());
@@ -186,7 +227,47 @@ public class AuthenticationPipelineTests
         app.UseRouting();
         app.UseAuthentication();
         app.UseAuthorization();
-        app.UseEndpoints(endpoints => endpoints.MapControllers());
+        app.UseEndpoints(endpoints =>
+        {
+            endpoints.MapControllers();
+            endpoints.MapGet("/provider-callback", ProviderCallback).AllowAnonymous();
+        });
+    }
+
+    /// <summary>
+    /// Runs the app's handling of a completed provider sign-in without a provider.
+    /// </summary>
+    private static async Task ProviderCallback(HttpContext httpContext, string email, AuthenticationSettings settings)
+    {
+        var identity = new ClaimsIdentity([new Claim("email", email), new Claim("sub", "1"), new Claim("email_verified", "true")]);
+        var scheme = new AuthenticationScheme(AuthConstants.Schemes.Oidc, null, typeof(OpenIdConnectHandler));
+        var context = new TokenValidatedContext(httpContext, scheme, new OpenIdConnectOptions(), new ClaimsPrincipal(identity), new AuthenticationProperties())
+        {
+            SecurityToken = new JwtSecurityToken(issuer: "https://idp.example.com"),
+        };
+
+        await AuthenticationEvents.CreateOidcEvents(settings).OnTokenValidated(context);
+    }
+
+    /// <summary>
+    /// Adds only the sign-in controller, because the app's other controllers need services that these tests don't register.
+    /// </summary>
+    private sealed class AuthControllerPart : ApplicationPart, IApplicationPartTypeProvider
+    {
+        public override string Name => nameof(AuthControllerPart);
+
+        public IEnumerable<TypeInfo> Types => [typeof(AuthController).GetTypeInfo()];
+    }
+
+    /// <summary>
+    /// Writes the message page's description instead of rendering its view, which needs the rest of the app.
+    /// </summary>
+    private sealed class DescriptionViewExecutor : IActionResultExecutor<ViewResult>
+    {
+        public Task ExecuteAsync(ActionContext context, ViewResult result)
+        {
+            return context.HttpContext.Response.WriteAsync(((AuthMessageViewModel)result.Model!).Description);
+        }
     }
 
     private sealed class FakeAuthStore : IAuthUserStore, IApiKeyStore
