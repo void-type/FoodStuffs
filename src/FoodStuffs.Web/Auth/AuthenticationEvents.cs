@@ -2,6 +2,7 @@
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Authentication.OpenIdConnect;
+using Microsoft.AspNetCore.Mvc.ViewFeatures;
 using Microsoft.Extensions.Caching.Memory;
 using System.Security.Claims;
 
@@ -12,6 +13,11 @@ namespace FoodStuffs.Web.Auth;
 /// </summary>
 public static partial class AuthenticationEvents
 {
+    /// <summary>
+    /// The TempData key for the email that the denied page shows.
+    /// </summary>
+    public const string DeniedEmailKey = "DeniedEmail";
+
     private const string LoggerCategory = "FoodStuffs.Web.Auth";
     private const string SubjectClaim = "sub";
     private const string EmailVerifiedClaim = "email_verified";
@@ -75,13 +81,23 @@ public static partial class AuthenticationEvents
             return await store.FindAsync(email, cancellationToken);
         }
 
-        // The user list is checked at most once per interval per user, not on every request.
-        return await services.GetRequiredService<IMemoryCache>().GetOrCreateAsync($"auth-user:{email}", async entry =>
-        {
-            entry.AbsoluteExpirationRelativeToNow = settings.UserRefreshInterval;
+        var cache = services.GetRequiredService<IMemoryCache>();
+        var cacheKey = $"auth-user:{email}";
 
-            return await store.FindAsync(email, cancellationToken);
-        });
+        if (cache.TryGetValue(cacheKey, out AuthUser? cachedUser))
+        {
+            return cachedUser;
+        }
+
+        var user = await store.FindAsync(email, cancellationToken);
+
+        // A missing user isn't cached. Otherwise someone who was just added back would sign in and be rejected until the entry expired.
+        if (user is not null)
+        {
+            cache.Set(cacheKey, user, settings.UserRefreshInterval);
+        }
+
+        return user;
     }
 
     private static Task OnRedirectToIdentityProvider(RedirectContext context, AuthenticationSettings settings)
@@ -156,11 +172,12 @@ public static partial class AuthenticationEvents
 
     private static void Deny(TokenValidatedContext context, string? email)
     {
-        var target = string.IsNullOrWhiteSpace(email)
-            ? AuthConstants.Paths.Denied
-            : $"{AuthConstants.Paths.Denied}?email={Uri.EscapeDataString(email)}";
+        // TempData is an encrypted cookie. In the URL, anyone could make a link that shows their own text on the denied page.
+        var tempData = context.HttpContext.RequestServices.GetRequiredService<ITempDataDictionaryFactory>().GetTempData(context.HttpContext);
+        tempData[DeniedEmailKey] = email;
+        tempData.Save();
 
-        context.Response.Redirect(target);
+        context.Response.Redirect(AuthConstants.Paths.Denied);
         context.HandleResponse();
     }
 

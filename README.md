@@ -28,7 +28,7 @@ This application demonstrates the [VoidCore](https://github.com/void-type/VoidCo
 
 ## Authentication
 
-Sign-in uses OpenID Connect with a cookie session, so any provider with a discovery document works (Google, Pocket ID, Authentik, Keycloak, and others). The provider proves who someone is and the app's own user list decides who has access. Manage the list from the user menu. The first user comes from `Authentication:BootstrapEmails`, which adds missing emails at startup.
+Sign-in uses OpenID Connect with a cookie session, so any provider with a discovery document works (Google, Pocket ID, Authentik, Keycloak, and others). The provider proves who someone is and the app's own user list decides who has access. Manage the list from the user menu. The first user comes from `Authentication:BootstrapEmails`, which adds missing emails at startup. Bootstrap users are permanent: the app can't delete them or change their email until you remove them from the setting and restart.
 
 Set these in user secrets or the production environment, not in source control:
 
@@ -47,7 +47,7 @@ The app won't start unless a provider is configured or `Authentication:Disabled`
 
 Scripts and integrations can use an API key instead of signing in. Create one from the user menu and send it in the `X-Api-Key` header. Only a hash is stored, so the key is shown once. Requests with a key skip the antiforgery token and can't use the endpoints that manage users and keys (`[InteractiveOnly]`).
 
-When the app runs behind a proxy that ends TLS (such as in Docker), configure forwarded headers so the redirect URI is built with `https`.
+The web app can run behind a proxy that ends TLS, such as Caddy. It reads `X-Forwarded-Proto` and `X-Forwarded-For` from trusted proxies only, and the proxy must pass the original `Host` header. A proxy on the same machine is trusted without any settings. When the proxy is on another machine or the app runs in a container, add the proxy's IP address or network to `ReverseProxy:TrustedProxies`, for example `["192.168.1.10", "172.16.0.0/12"]`. If the provider rejects sign-in because the redirect URI starts with `http://`, the proxy isn't trusted or isn't sending `X-Forwarded-Proto`.
 
 ## Build and Run
 

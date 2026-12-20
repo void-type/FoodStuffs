@@ -17,7 +17,7 @@ public class UserAndApiKeyEventTests
     {
         await using var context = Deps.FoodStuffsContext();
 
-        var result = await new SaveUserHandler(context, new SaveUserRequestValidator())
+        var result = await new SaveUserHandler(context, new SaveUserRequestValidator(), new BootstrapUsers([]))
             .Handle(new SaveUserRequest(0, "  New.Person@Example.com "));
 
         Assert.True(result.IsSuccess);
@@ -32,7 +32,7 @@ public class UserAndApiKeyEventTests
     {
         await using var context = Deps.FoodStuffsContext();
 
-        var result = await new SaveUserHandler(context, new SaveUserRequestValidator())
+        var result = await new SaveUserHandler(context, new SaveUserRequestValidator(), new BootstrapUsers([]))
             .Handle(new SaveUserRequest(0, email));
 
         Assert.True(result.IsFailed);
@@ -46,7 +46,7 @@ public class UserAndApiKeyEventTests
         context.AppUsers.Add(new AppUser { Email = "a@example.com" });
         await context.SaveChangesAsync();
 
-        var result = await new SaveUserHandler(context, new SaveUserRequestValidator())
+        var result = await new SaveUserHandler(context, new SaveUserRequestValidator(), new BootstrapUsers([]))
             .Handle(new SaveUserRequest(0, "A@example.com"));
 
         Assert.True(result.IsFailed);
@@ -59,7 +59,7 @@ public class UserAndApiKeyEventTests
         var user = context.AppUsers.Add(new AppUser { Email = "a@example.com", ExternalIssuer = "iss", ExternalSubject = "sub", DisplayName = "A" }).Entity;
         await context.SaveChangesAsync();
 
-        var result = await new SaveUserHandler(context, new SaveUserRequestValidator())
+        var result = await new SaveUserHandler(context, new SaveUserRequestValidator(), new BootstrapUsers([]))
             .Handle(new SaveUserRequest(user.Id, "b@example.com"));
 
         Assert.True(result.IsSuccess);
@@ -78,11 +78,34 @@ public class UserAndApiKeyEventTests
         var first = context.AppUsers.Add(new AppUser { Email = "a@example.com" }).Entity;
         var second = context.AppUsers.Add(new AppUser { Email = "b@example.com" }).Entity;
         await context.SaveChangesAsync();
-        var handler = new DeleteUserHandler(context);
+        var handler = new DeleteUserHandler(context, new BootstrapUsers([]));
 
         Assert.True((await handler.Handle(new DeleteUserRequest(first.Id))).IsSuccess);
         Assert.True((await handler.Handle(new DeleteUserRequest(second.Id))).IsFailed);
         Assert.Equal("b@example.com", (await context.AppUsers.SingleAsync()).Email);
+    }
+
+    [Fact]
+    public async Task Bootstrap_users_cannot_be_deleted_or_have_their_email_changed()
+    {
+        await using var context = Deps.FoodStuffsContext();
+        var admin = context.AppUsers.Add(new AppUser { Email = "admin@example.com" }).Entity;
+        var other = context.AppUsers.Add(new AppUser { Email = "a@example.com" }).Entity;
+        await context.SaveChangesAsync();
+        var bootstrapUsers = new BootstrapUsers([" Admin@Example.com "]);
+        var save = new SaveUserHandler(context, new SaveUserRequestValidator(), bootstrapUsers);
+        var delete = new DeleteUserHandler(context, bootstrapUsers);
+
+        var deleted = await delete.Handle(new DeleteUserRequest(admin.Id));
+        var changed = await save.Handle(new SaveUserRequest(admin.Id, "b@example.com"));
+        var unchanged = await save.Handle(new SaveUserRequest(admin.Id, "ADMIN@example.com"));
+        var otherDeleted = await delete.Handle(new DeleteUserRequest(other.Id));
+
+        Assert.True(deleted.IsFailed);
+        Assert.True(changed.IsFailed);
+        Assert.True(unchanged.IsSuccess);
+        Assert.True(otherDeleted.IsSuccess);
+        Assert.Equal("admin@example.com", (await context.AppUsers.AsNoTracking().SingleAsync()).Email);
     }
 
     [Fact]

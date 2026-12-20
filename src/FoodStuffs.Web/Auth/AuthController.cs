@@ -12,8 +12,6 @@ namespace FoodStuffs.Web.Auth;
 [Route("auth")]
 public class AuthController(AuthenticationSettings settings) : Controller
 {
-    private const int MaxEmailLength = 320;
-
     [HttpGet("login")]
     public IActionResult Login(string? returnUrl = null, string? prompt = null)
     {
@@ -56,11 +54,9 @@ public class AuthController(AuthenticationSettings settings) : Controller
     }
 
     [HttpGet("denied")]
-    public IActionResult Denied(string? email = null)
+    public IActionResult Denied()
     {
-        var account = string.IsNullOrWhiteSpace(email) || email.Length > MaxEmailLength
-            ? "That account"
-            : email;
+        var account = TempData[AuthenticationEvents.DeniedEmailKey] is string { Length: > 0 } email ? email : "That account";
 
         return View("Message", new AuthMessageViewModel
         {

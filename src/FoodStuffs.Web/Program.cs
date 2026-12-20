@@ -75,6 +75,7 @@ try
     services.AddSpaSecurityServices(env);
     services.AddApiProblemDetails();
     services.AddSwagger(env);
+    services.AddReverseProxySupport(config);
 
     // Authentication and authorization
     services.AddScoped<IAuthUserStore, AppUserAuthStore>();
@@ -156,6 +157,8 @@ try
     await app.EnsureBootstrapUsersAsync();
 
     // Middleware pipeline
+    // First, so everything after it sees the scheme and IP address that the client used.
+    app.UseForwardedHeaders();
     app.UseAlwaysOnShortCircuit();
     app.UseSpaExceptionPage(env);
     app.UseSecureTransport(env);

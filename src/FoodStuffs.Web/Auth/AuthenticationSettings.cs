@@ -68,7 +68,7 @@ public class AuthenticationSettings
     public string ApiKeyHeader { get; init; } = "X-Api-Key";
 
     /// <summary>
-    /// Emails added to the user list at startup when missing, so the first person can sign in.
+    /// Emails added to the user list at startup when missing, so the first person can sign in. They can't be deleted or changed in the app while they're listed here.
     /// </summary>
     public List<string> BootstrapEmails { get; init; } = [];
 
