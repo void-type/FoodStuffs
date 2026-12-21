@@ -1,3 +1,4 @@
+// Keep in sync with public/js/color-mode.js, which applies this setting on server-rendered pages.
 const settingKeyEnableDarkMode = 'enableDarkMode';
 
 export default class DarkModeHelper {

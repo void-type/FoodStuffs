@@ -2,20 +2,16 @@
 @inject WebApplicationSettings appConfig
 @model ErrorViewModel
 @{
-    ViewData["Title"] = $"{@Model.Title} | {appConfig.Name}";
+    Layout = "_StaticLayout";
+    ViewData["Title"] = $"{Model.Title} | {appConfig.Name}";
 }
 
-@section Style
-{
-    <link rel="stylesheet" href="~/css/tiny-static.css" />
-}
-
-<main class="text-center">
-    <h1>@Model.Title
-        @if(Model.StatusCode > 0)
-        {
-            <text>(@Model.StatusCode)</text>
-        }
-    </h1>
-    <h2>@Model.Description</h2>
-</main>
+<h1>
+    @Model.Title
+    @if (Model.StatusCode > 0)
+    {
+        <text>(@Model.StatusCode)</text>
+    }
+</h1>
+<p class="lead">@Model.Description</p>
+<a class="btn btn-primary mt-3" href="/">Go home</a>
