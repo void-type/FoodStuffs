@@ -4,7 +4,6 @@ import { FontAwesomeIcon } from '@fortawesome/vue-fontawesome';
 import { Dropdown } from 'bootstrap';
 import { storeToRefs } from 'pinia';
 import { ref } from 'vue';
-import logoSvg from '@/img/logo.svg';
 import ApiHelper from '@/models/ApiHelper';
 import useAppStore from '@/stores/appStore';
 import useMessageStore from '@/stores/messageStore';
@@ -56,7 +55,7 @@ const searchText = ref('');
     <nav class="container-xxl">
       <router-link :to="{ name: 'home' }" class="navbar-brand">
         <img
-          :src="logoSvg"
+          src="/img/logo.svg"
           alt="logo"
           class="navbar-brand-logo d-inline-block align-text-top"
         >

@@ -3,19 +3,13 @@
 @inject WebApplicationSettings appConfig
 @model AuthMessageViewModel
 @{
+    Layout = "_StaticLayout";
     ViewData["Title"] = $"{Model.Title} | {appConfig.Name}";
 }
 
-@section Style
+<h1>@Model.Title</h1>
+<p class="lead">@Model.Description</p>
+@if (Model.ShowSignIn)
 {
-    <link rel="stylesheet" href="~/css/tiny-static.css" />
+    <a class="btn btn-primary mt-3" href="/auth/login?prompt=select_account">Sign in</a>
 }
-
-<main class="text-center">
-    <h1>@Model.Title</h1>
-    <h2>@Model.Description</h2>
-    @if(Model.ShowSignIn)
-    {
-        <p><a href="/auth/login?prompt=select_account">Sign in</a></p>
-    }
-</main>
