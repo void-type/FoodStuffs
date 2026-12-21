@@ -25,6 +25,18 @@ try {
     ROBOCOPY "$webReleaseFolder" "$webDirectoryTest" /MIR /XF "$webDirectoryTest\app_offline.htm" /XD "App_Data"
     Copy-Item -Path $webSettingsTest -Destination $webDirectoryTest
     Remove-Item -Path "$webDirectoryTest\app_offline.htm"
+
+    # The app and its background jobs don't start until it gets a request.
+    $baseUrl = (Get-Content -Path $webSettingsTest -Raw | ConvertFrom-Json).BaseUrl
+
+    # Give IIS a moment to notice that app_offline.htm is gone.
+    Start-Sleep 5
+
+    try {
+      Invoke-WebRequest -UseBasicParsing -Uri "$($baseUrl.TrimEnd('/'))/health" -TimeoutSec 120 | Out-Null
+    } catch {
+      Write-Warning "The app did not answer $baseUrl/health successfully. Check that it started. $_"
+    }
   }
 
 } finally {
