@@ -19,6 +19,7 @@ $features = @(
   'IIS-HttpLogging'
   'IIS-HttpCompressionStatic'
   'IIS-RequestFiltering'
+  'IIS-ApplicationInit'
 )
 
 Enable-WindowsOptionalFeature -Online -All -FeatureName $features -LogLevel Errors

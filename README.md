@@ -96,8 +96,14 @@ Use the deployment/setup scripts as templates to deploy to your environment.
 ```powershell
 ./build/setupWebServer.ps1
 
-./build/deployAppToProduction.ps1
+./build/setupWebSite.ps1 -CertificateThumbprint <thumbprint>
+
+./build/deployWebToProduction.ps1
 ```
+
+The app runs background jobs, so the setup scripts have IIS keep it running: no idle timeout, preload on, and no overlapped recycle. The deploy scripts request `/health` afterward, because IIS doesn't preload the app again after a deploy.
+
+For a site made before these settings, enable the `IIS-ApplicationInit` Windows feature, set the app pool's idle timeout to 0, disable overlapped recycle, and turn on preload for the site.
 
 ### Docker multi-stage build
 
