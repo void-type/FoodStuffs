@@ -8,12 +8,14 @@
     <PackageVersion Include="System.Security.Cryptography.Pkcs" Version="10.0.16" />
     <!-- Referenced directly by FoodStuffs.Model to patch GHSA-jhxf-6qff-p2jg. Microsoft.IdentityModel.Tokens (8.25.0 and earlier) still requires 10.0.2. Remove once it requires a patched version. -->
     <PackageVersion Include="Microsoft.Bcl.Cryptography" Version="10.0.16" />
+    <!-- Referenced directly by FoodStuffs.Web to patch GHSA-r5w3-c3gf-w53h. NJsonSchema.Yaml (11.6.2 and earlier, used by NSwag.AspNetCore) still requires 16.3.0. Remove once it requires a patched version. -->
+    <PackageVersion Include="YamlDotNet" Version="18.1.2" />
     <PackageVersion Include="coverlet.collector" Version="10.1.1" />
     <PackageVersion Include="Lucene.Net" Version="4.8.0-beta00018" />
     <PackageVersion Include="Lucene.Net.Analysis.Common" Version="4.8.0-beta00018" />
     <PackageVersion Include="Lucene.Net.Facet" Version="4.8.0-beta00018" />
     <PackageVersion Include="Magick.NET-Q16-AnyCPU" Version="15.1.2" />
-    <PackageVersion Include="Meziantou.Analyzer" Version="3.0.354" />
+    <PackageVersion Include="Meziantou.Analyzer" Version="3.0.364" />
     <PackageVersion Include="Microsoft.AspNetCore.Authentication.OpenIdConnect" Version="10.0.16" />
     <PackageVersion Include="Microsoft.AspNetCore.TestHost" Version="10.0.16" />
     <PackageVersion Include="Microsoft.EntityFrameworkCore.Design" Version="10.0.16" />
@@ -26,7 +28,7 @@
     <PackageVersion Include="NSubstitute" Version="6.2.0" />
     <PackageVersion Include="NSubstitute.Analyzers.CSharp" Version="1.0.17" />
     <PackageVersion Include="NSwag.AspNetCore" Version="14.8.0" />
-    <PackageVersion Include="Roslynator.Analyzers" Version="5.0.1" />
+    <PackageVersion Include="Roslynator.Analyzers" Version="5.1.1" />
     <PackageVersion Include="Serilog.AspNetCore" Version="10.0.0" />
     <PackageVersion Include="Serilog.Settings.Configuration" Version="10.0.1" />
     <PackageVersion Include="Serilog.Sinks.Console" Version="6.1.2" />
